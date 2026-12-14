@@ -88,7 +88,8 @@
   function clock(d){ return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 
   try{ var saved=localStorage.getItem(LS_KEY); if(saved){keyEl.value=saved;} }catch(e){}
-  try{ var s=localStorage.getItem(LS_SEEN); if(s!==null){seen=parseInt(s,10);} }catch(e){}
+  /* seed on load: the first successful read sets the baseline, so orders that already exist do not alert */
+  seen=null;
 
   saveEl.addEventListener('click',function(){
     var v=keyEl.value.trim();
