@@ -69,14 +69,14 @@
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 6</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 7</span></footer>
 
 <script>
 (function(){
   var READ_URL = 'https://script.google.com/macros/s/AKfycbx_LsBrP_hNb8xTesjQaJRH2lV7s07Pl8Mqt2XxKYm6mB75AQyqfTZ_TgeG7wOWtY4XLA/exec';
   var KEY_PARAM = 'k';
-  var POLL_VISIBLE = 3000;      /* fast while the tab is on screen */
-  var POLL_HIDDEN = 30000;      /* back off when it is in the background */
+  var POLL_VISIBLE = 3000;      /* the cashier cannot wait longer than this */
+  var POLL_HIDDEN = 3000;       /* same when the window is behind another program */
   var LS_KEY = 'hindStaffKey';
   var LS_SEEN = 'hindSeenOrder';
 
@@ -85,7 +85,7 @@
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
       lastEl=$('last'), lastNoEl=$('lastNo'), lastAlertEl=$('lastAlert'), noteEl=$('note'), testEl=$('test');
-  var timer=null, seen=null, audio=null, running=false, busy=false, lastPollAt=0, seeded=false, pendingReset=null;
+  var timer=null, seen=null, audio=null, keep=null, running=false, busy=false, lastPollAt=0, seeded=false, pendingReset=null;
 
   function note(msg){ if(!msg){noteEl.style.display='none';noteEl.textContent='';return;} noteEl.style.display='block'; noteEl.textContent=msg; }
   function setState(live,txt){ stateEl.classList.toggle('live',!!live); stateTxt.textContent=txt; }
@@ -119,6 +119,26 @@
         o.start(t+off); o.stop(t+off+0.2);
       });
     }catch(e){}
+  }
+
+  /* a near-silent oscillator keeps the AudioContext running, so Chrome treats the page as playing
+     audio and does not throttle its timers while the window is behind another program */
+  function startKeepalive(){
+    try{
+      if(!audio){ audio = new (window.AudioContext||window.webkitAudioContext)(); }
+      if(audio.state==='suspended'){ audio.resume(); }
+      if(keep){ return; }
+      var g=audio.createGain();
+      g.gain.value=0.0001;
+      keep=audio.createOscillator();
+      keep.type='sine'; keep.frequency.value=180;
+      keep.connect(g); g.connect(audio.destination);
+      keep.start();
+    }catch(e){}
+  }
+  function stopKeepalive(){
+    try{ if(keep){ keep.stop(); keep.disconnect(); keep=null; } }catch(e){ keep=null; }
+    try{ if(audio && audio.state==='running'){ audio.suspend(); } }catch(e){}
   }
 
   function notify(order){
@@ -212,14 +232,25 @@
   window.addEventListener('focus',poke);
   window.addEventListener('online',poke);
 
+  function stopAll(){
+    running=false;
+    if(timer){ clearTimeout(timer); timer=null; }
+    stopKeepalive();
+    setState(false,'مش شغالة');
+    goEl.textContent='تشغيل الإشعارات';
+    goEl.classList.remove('on');
+    note('');
+  }
+
   goEl.addEventListener('click',function(){
-    if(running){ return; }
+    if(running){ stopAll(); return; }
     var key=cleanKey(keyEl.value);
     if(!key){ note('اكتب مفتاح الموظف الأول.'); keyEl.focus(); return; }
     try{ localStorage.setItem(LS_KEY,key); }catch(e){}
     beep();                              /* unlock audio on the same click */
     function start(){
       running=true;
+      startKeepalive();
       goEl.textContent='الإشعارات شغالة';
       goEl.classList.add('on');
       note('');
