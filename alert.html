@@ -69,13 +69,14 @@
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 4</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 5</span></footer>
 
 <script>
 (function(){
   var READ_URL = 'https://script.google.com/macros/s/AKfycbx_LsBrP_hNb8xTesjQaJRH2lV7s07Pl8Mqt2XxKYm6mB75AQyqfTZ_TgeG7wOWtY4XLA/exec';
   var KEY_PARAM = 'k';
-  var POLL_MS = 15000;
+  var POLL_VISIBLE = 3000;      /* fast while the tab is on screen */
+  var POLL_HIDDEN = 30000;      /* back off when it is in the background */
   var LS_KEY = 'hindStaffKey';
   var LS_SEEN = 'hindSeenOrder';
 
@@ -84,7 +85,7 @@
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
       lastEl=$('last'), lastNoEl=$('lastNo'), lastAlertEl=$('lastAlert'), noteEl=$('note'), testEl=$('test');
-  var timer=null, seen=null, audio=null, running=false;
+  var timer=null, seen=null, audio=null, running=false, busy=false, lastPollAt=0;
 
   function note(msg){ if(!msg){noteEl.style.display='none';noteEl.textContent='';return;} noteEl.style.display='block'; noteEl.textContent=msg; }
   function setState(live,txt){ stateEl.classList.toggle('live',!!live); stateTxt.textContent=txt; }
@@ -149,14 +150,17 @@
   }
 
   function poll(){
+    if(busy){ return; }
+    busy=true; lastPollAt=Date.now();
     var key=cleanKey(keyEl.value);
-    if(!key){ setState(false,'مش شغالة'); note('محتاج مفتاح الموظف الأول.'); return; }
+    if(!key){ busy=false; setState(false,'مش شغالة'); note('محتاج مفتاح الموظف الأول.'); return; }
     var since=(seen===null||isNaN(seen))?0:seen;
     var url=READ_URL+'?view=json&since='+since+'&'+KEY_PARAM+'='+encodeURIComponent(key);
     fetch(url).then(function(r){                       /* plain GET: no credentials, no cors mode */
       if(!r.ok){ throw new Error('http '+r.status); }
       return r.json();
     }).then(function(data){
+      busy=false;
       var body=readBody(data);
       lastEl.textContent=clock(new Date());
       if(!body){
@@ -180,11 +184,27 @@
       var newest=Math.max(body.last||0,(typeof seen==='number'?seen:0));
       lastNoEl.textContent=(newest?'#'+newest:'—');
     }).catch(function(err){
+      busy=false;
       setState(false,'مش شغالة');
       note('مش قادر أوصل للأوردرات ('+String(err&&err.message||'')+'). اتأكد من النت.');
       lastEl.textContent=clock(new Date());
     });
   }
+
+  function interval(){ return document.hidden ? POLL_HIDDEN : POLL_VISIBLE; }
+  function schedule(){
+    if(timer){ clearTimeout(timer); }
+    if(!running){ return; }
+    timer=setTimeout(function(){ poll(); schedule(); }, interval());
+  }
+  function poke(){
+    if(!running){ return; }
+    if(Date.now()-lastPollAt<1200){ return; }   /* do not double-fire on a quick focus blip */
+    poll(); schedule();
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ poke(); } else { schedule(); } });
+  window.addEventListener('focus',poke);
+  window.addEventListener('online',poke);
 
   goEl.addEventListener('click',function(){
     if(running){ return; }
@@ -198,8 +218,7 @@
       goEl.classList.add('on');
       note('');
       poll();
-      if(timer){clearInterval(timer);}
-      timer=setInterval(poll,POLL_MS);
+      schedule();
     }
     if(!('Notification' in window)){
       setState(false,'مش شغالة');
