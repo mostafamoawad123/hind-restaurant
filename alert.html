@@ -61,14 +61,15 @@
     <div class="state" id="state"><span class="dot"></span><span id="stateTxt">مش شغالة</span></div>
     <div class="meta">
       آخر فحص: <b id="last">—</b><br>
-      آخر أوردر: <b id="lastNo">—</b>
+      آخر أوردر في الشيت: <b id="lastNo">—</b><br>
+      آخر تنبيه اتعرض: <b id="lastAlert">—</b>
     </div>
     <div class="note" id="note"></div>
   </div>
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات.</footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 4</span></footer>
 
 <script>
 (function(){
@@ -82,7 +83,7 @@
   /* pasted keys often carry spaces, NBSP, zero-width or bidi marks from a chat message - strip them all */
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
-      lastEl=$('last'), lastNoEl=$('lastNo'), noteEl=$('note'), testEl=$('test');
+      lastEl=$('last'), lastNoEl=$('lastNo'), lastAlertEl=$('lastAlert'), noteEl=$('note'), testEl=$('test');
   var timer=null, seen=null, audio=null, running=false;
 
   function note(msg){ if(!msg){noteEl.style.display='none';noteEl.textContent='';return;} noteEl.style.display='block'; noteEl.textContent=msg; }
@@ -121,6 +122,7 @@
 
   function notify(order){
     beep();
+    if(lastAlertEl && order && order.no!==null && order.no!==undefined){ lastAlertEl.textContent='#'+order.no; }
     if(!('Notification' in window) || Notification.permission!=='granted'){ return; }
     var title='أوردر جديد #'+order.no;
     var body=(order.name||'عميل')+(order.total!==null&&order.total!==undefined?(' — '+order.total+' جنيه'):'');
@@ -175,7 +177,8 @@
       try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){}
       setState(true,'الإشعارات شغالة');
       note('');
-      lastNoEl.textContent=(body.last?'#'+body.last:'—');
+      var newest=Math.max(body.last||0,(typeof seen==='number'?seen:0));
+      lastNoEl.textContent=(newest?'#'+newest:'—');
     }).catch(function(err){
       setState(false,'مش شغالة');
       note('مش قادر أوصل للأوردرات ('+String(err&&err.message||'')+'). اتأكد من النت.');
