@@ -107,6 +107,9 @@ td.p s{display:block;font-size:10.5px;color:#B9A899;font-weight:600;text-decorat
 .fld select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237A6E62' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:16px;appearance:none;-webkit-appearance:none;padding-left:36px}
 .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(242,103,10,.14)}
 .send{justify-content:center;border:0;cursor:pointer;font-family:inherit;margin:14px 14px 0;width:calc(100% - 28px)}
+.newbtn{justify-content:center;cursor:pointer;font-family:inherit;margin:8px 14px 0;width:calc(100% - 28px);background:#fff;border:1.5px solid #0F5132;color:#0F5132;box-shadow:none;font-size:14px;padding:11px 14px;border-radius:14px}
+.newbtn:active{background:#F1F7F3}
+.restore{background:#E7F5EC;border:1px solid #A8D8B9;color:#0F5132;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;margin:12px 14px 0;line-height:1.5}
 .err{background:#FFF1E6;border:1px solid #F6C9A3;color:#8A3B00;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:12px 14px 0;display:none;line-height:1.5}
 .feel{display:none;margin:8px 14px 0;padding:9px 12px;border-radius:11px;background:#E7F5EC;border:1px solid #A8D8B9;color:#0F5132;font-weight:800;font-size:13.5px}
 .feel.on{display:block}
@@ -189,6 +192,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   <section id="order" class="order">
     <div class="sechead"><h2>الأوردر</h2><span class="sub">دوس على + اللي جنب أي سعر، والأوردر هيتجمع هنا</span></div>
     <div class="card">
+      <div class="restore" id="restoreNote" style="display:none">أوردرك اللي بدأته لسه محفوظ هنا زي ما هو — كمّله، أو اضغط «طلب جديد» تبدأ من الأول.</div>
       <div id="cartList" class="cartlist"></div>
       <div class="cartfoot"><span>الإجمالي</span><b id="cartTotal">0 جنيه</b></div>
       <div class="err" id="orderErr" role="alert"></div>
@@ -242,6 +246,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       <div class="fld"><label for="oAddr">العنوان بالتفصيل</label><input id="oAddr" type="text" placeholder="اسم الشارع، رقم العمارة، الدور، الشقة"></div>
       <div class="fld"><label for="oNote">ملاحظات (اختياري)</label><input id="oNote" type="text" placeholder="أي حاجة تحب تضيفها"></div>
       <button class="btn wa send" id="oSend" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 012.4 5.83c0 4.54-3.69 8.28-8.24 8.28zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg> تأكيد الأوردر على واتساب</button>
+      <button class="btn newbtn" id="oNew" type="button">طلب جديد (يفضي الأوردر)</button>
       <p class="hint">هيفتح واتساب برسالة فيها الأوردر وبياناتك — ابعت الرسالة وهنأكدلك الطلب</p>
     </div>
   </section>
@@ -323,8 +328,26 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(d.fields){Object.keys(FIELDS).forEach(function(k){var el=document.getElementById(FIELDS[k]);if(el&&typeof d.fields[k]==='string'){el.value=d.fields[k];}});}
       var aS=document.getElementById('oArea');
       if(aS&&aS.value==='__other'){var wr=document.getElementById('oAreaWrap');if(wr){wr.style.display='';}}
+      var rn=document.getElementById('restoreNote');
+      var has=CART.length>0||Object.keys(FIELDS).some(function(k){var el=document.getElementById(FIELDS[k]);return !!(el&&el.value&&el.value.trim());});
+      if(rn&&has){rn.style.display='block';}
     }catch(e){}
   }
+  function newOrder(){
+    CART.length=0;
+    Object.keys(FIELDS).forEach(function(k){var el=document.getElementById(FIELDS[k]);if(el){el.value='';}});
+    var aS2=document.getElementById('oArea');if(aS2){aS2.value='';}
+    var wr2=document.getElementById('oAreaWrap');if(wr2){wr2.style.display='none';}
+    var ok2=document.getElementById('orderOk');if(ok2){ok2.style.display='none';ok2.textContent='';}
+    var er2=document.getElementById('orderErr');if(er2){er2.style.display='none';er2.textContent='';}
+    var rn2=document.getElementById('restoreNote');if(rn2){rn2.style.display='none';}
+    clearState();
+    cartRender();
+    var tt=document.getElementById('toast');
+    if(tt){tt.textContent='طلب جديد — الأوردر اتفضى';tt.classList.add('on');clearTimeout(window.__tt);window.__tt=setTimeout(function(){tt.classList.remove('on')},1600);}
+  }
+  var nbtn=document.getElementById('oNew');
+  if(nbtn){nbtn.addEventListener('click',newOrder);}
   function feeOf(){
     var sel=document.getElementById('oArea');
     if(!sel||!sel.value||sel.value==='__other'){return null;}
@@ -468,19 +491,15 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(note){L.push('ملاحظات: '+note);}
       L.push('','(الطلب جاي من موقع المنيو)');
       window.open('https://wa.me/201142854760?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
-      CART.length=0;
-      Object.keys(FIELDS).forEach(function(k){var el=document.getElementById(FIELDS[k]);if(el){el.value='';}});
-      if(aSel){aSel.value='';}
-      var w0=document.getElementById('oAreaWrap');if(w0){w0.style.display='none';}
-      clearState();
+      saveState();
       cartRender();
       var ok=document.getElementById('orderOk');
-      if(ok){ok.textContent='تم فتح واتساب بالأوردر — ابعت الرسالة هناك وخلاص.';ok.style.display='block';ok.scrollIntoView({behavior:'smooth',block:'center'});}
+      if(ok){ok.innerHTML='اتفتح واتساب بالأوردر — ابعت الرسالة هناك وخلاص.<br>أوردرك وبياناتك لسه محفوظين هنا زي ما هما، فلو واتساب مفتحش اضغط «تأكيد الأوردر» تاني.<br>ولما تبدأ طلب جديد اضغط «طلب جديد» تحت.';ok.style.display='block';ok.scrollIntoView({behavior:'smooth',block:'center'});}
     });
   }
   ['oName','oPhone','oAddr','oNote','oAreaOther'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el){el.addEventListener('input',function(){cartRender();saveState();});el.addEventListener('change',function(){cartRender();saveState();});}
+    if(el){el.addEventListener('input',function(){var ok3=document.getElementById('orderOk');if(ok3){ok3.style.display='none';}cartRender();saveState();});el.addEventListener('change',function(){cartRender();saveState();});}
   });
   loadState();
   cartRender();
