@@ -69,7 +69,7 @@
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 5</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 6</span></footer>
 
 <script>
 (function(){
@@ -85,7 +85,7 @@
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
       lastEl=$('last'), lastNoEl=$('lastNo'), lastAlertEl=$('lastAlert'), noteEl=$('note'), testEl=$('test');
-  var timer=null, seen=null, audio=null, running=false, busy=false, lastPollAt=0;
+  var timer=null, seen=null, audio=null, running=false, busy=false, lastPollAt=0, seeded=false, pendingReset=null;
 
   function note(msg){ if(!msg){noteEl.style.display='none';noteEl.textContent='';return;} noteEl.style.display='block'; noteEl.textContent=msg; }
   function setState(live,txt){ stateEl.classList.toggle('live',!!live); stateTxt.textContent=txt; }
@@ -154,34 +154,40 @@
     busy=true; lastPollAt=Date.now();
     var key=cleanKey(keyEl.value);
     if(!key){ busy=false; setState(false,'مش شغالة'); note('محتاج مفتاح الموظف الأول.'); return; }
-    var since=(seen===null||isNaN(seen))?0:seen;
-    var url=READ_URL+'?view=json&since='+since+'&'+KEY_PARAM+'='+encodeURIComponent(key);
+    /* always read the whole list: the endpoint's "last" reflects the filtered window, not the sheet,
+       so it cannot be trusted for anything except a full read */
+    var url=READ_URL+'?view=json&since=0&'+KEY_PARAM+'='+encodeURIComponent(key);
     fetch(url).then(function(r){                       /* plain GET: no credentials, no cors mode */
       if(!r.ok){ throw new Error('http '+r.status); }
       return r.json();
     }).then(function(data){
       busy=false;
-      var body=readBody(data);
       lastEl.textContent=clock(new Date());
+      var body=readBody(data);
       if(!body){
         setState(false,'مش شغالة');
         note((data&&data.auth===false)?'المفتاح مش مقبول. راجع المفتاح مع صاحب المطعم.':('رد غير متوقع من الأوردرات: '+JSON.stringify(data).slice(0,60)));
         return;
       }
-      if(seen===null||isNaN(seen)){
-        seen=body.last;                                  /* seed on load: existing orders do not alert */
-      }else if(body.last===0 || (body.orders.length===0 && body.last<seen)){
-        seen=0;                                          /* numbering was reset (تصفير): start again so the next #1 alerts */
-      }else{
-        var fresh=body.orders.filter(function(o){return o.no>seen;}).sort(function(a,b){return a.no-b.no;});
-        fresh.forEach(notify);
-        if(fresh.length){ seen=fresh[fresh.length-1].no; }
-        if(body.last>seen){ seen=body.last; }
+      var newest=0;
+      body.orders.forEach(function(o){ if(o.no>newest){ newest=o.no; } });
+
+      if(!seeded){ seen=newest; seeded=true; pendingReset=null; }
+      else if(newest>seen){
+        body.orders.filter(function(o){ return o.no>seen; }).sort(function(a,b){return a.no-b.no;}).forEach(notify);
+        seen=newest; pendingReset=null;
       }
+      else if(newest<seen){
+        /* the sheet was cleared or numbering was reset: confirm on two reads before believing it,
+           so one empty read cannot make the page re-announce every old order */
+        if(pendingReset!==null && newest<=pendingReset){ seen=newest; pendingReset=null; }
+        else{ pendingReset=newest; }
+      }
+      else{ pendingReset=null; }
+
       try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){}
       setState(true,'الإشعارات شغالة');
       note('');
-      var newest=Math.max(body.last||0,(typeof seen==='number'?seen:0));
       lastNoEl.textContent=(newest?'#'+newest:'—');
     }).catch(function(err){
       busy=false;
