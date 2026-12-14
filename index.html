@@ -120,7 +120,7 @@ td.p s{display:block;font-size:10.5px;color:#B9A899;font-weight:600;text-decorat
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .pricenote{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:2px 6px 0;color:#8A7A6A;font-size:12px}
 .pr b s{color:#B9A899;font-weight:600;font-size:11.5px;margin-inline-start:4px}
-.empty{display:none;text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
+.empty{display:none;text-align:center;color:#5A4636;background:#fff;border:1px solid #F3DFC9;border-radius:14px;padding:18px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.7;font-weight:700}
 footer{background:radial-gradient(120% 120% at 50% 0%,#123F2C,#07231A);color:#EFE2D1;padding:30px 16px 40px;text-align:center}
 footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
 .qrbox{display:inline-block;background:#fff;padding:10px;border-radius:18px;margin:14px 0 8px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
@@ -172,6 +172,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
 <main>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A6E62" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="دوّر على صنف في المنيو" aria-label="بحث في المنيو"></div>
   <div class="pricenote">كل الأسعار بالجنيه المصري — والأسعار زي ما هي مطبوعة في المنيو</div>
+  <div class="empty" role="status">مفيش صنف بالاسم ده في المنيو.<br>جرّب كلمة تانية زي «كشري» أو «بيتزا».</div>
   <section id="order" class="order">
     <div class="sechead"><h2>الأوردر</h2><span class="sub">دوس على + اللي جنب أي سعر، والأوردر هيتجمع هنا</span></div>
     <div class="card">
@@ -246,7 +247,6 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
 <section id="drinks"><div class="sechead"><h2>مشروبات</h2></div><div class="card"><div class="tblwrap"><table><thead><tr><th class="n">الصنف</th><th>السعر</th></tr></thead><tbody><tr class="item" data-n="كانز بيبسي "><td class="n"><b>كانز بيبسي</b></td><td class="p"><button class="pbtn" type="button" data-i="كانز بيبسي" data-s="" data-p="20" data-k="drinks|0|0">20</button></td></tr><tr class="item" data-n="كانز سفن "><td class="n"><b>كانز سفن</b></td><td class="p"><button class="pbtn" type="button" data-i="كانز سفن" data-s="" data-p="20" data-k="drinks|1|0">20</button></td></tr><tr class="item" data-n="كانز برتقال "><td class="n"><b>كانز برتقال</b></td><td class="p"><button class="pbtn" type="button" data-i="كانز برتقال" data-s="" data-p="20" data-k="drinks|2|0">20</button></td></tr><tr class="item" data-n="كانز بيريل "><td class="n"><b>كانز بيريل</b></td><td class="p"><button class="pbtn" type="button" data-i="كانز بيريل" data-s="" data-p="25" data-k="drinks|3|0">25</button></td></tr><tr class="item" data-n="مياه معدنية صغيرة "><td class="n"><b>مياه معدنية صغيرة</b></td><td class="p"><button class="pbtn" type="button" data-i="مياه معدنية صغيرة" data-s="" data-p="10" data-k="drinks|4|0">10</button></td></tr><tr class="item" data-n="مياه معدنية كبيرة "><td class="n"><b>مياه معدنية كبيرة</b></td><td class="p"><button class="pbtn" type="button" data-i="مياه معدنية كبيرة" data-s="" data-p="20" data-k="drinks|5|0">20</button></td></tr></tbody></table></div></div></section>
 <section id="extras"><div class="sechead"><h2>إضافات</h2></div><div class="card"><div class="tblwrap"><table><thead><tr><th class="n">الصنف</th><th>السعر</th></tr></thead><tbody><tr class="item" data-n="تقليه "><td class="n"><b>تقليه</b></td><td class="p"><button class="pbtn" type="button" data-i="تقليه" data-s="" data-p="10" data-k="extras|0|0">10</button></td></tr><tr class="item" data-n="حمص "><td class="n"><b>حمص</b></td><td class="p"><button class="pbtn" type="button" data-i="حمص" data-s="" data-p="10" data-k="extras|1|0">10</button></td></tr><tr class="item" data-n="عدس "><td class="n"><b>عدس</b></td><td class="p"><button class="pbtn" type="button" data-i="عدس" data-s="" data-p="10" data-k="extras|2|0">10</button></td></tr><tr class="item" data-n="صلصة "><td class="n"><b>صلصة</b></td><td class="p"><button class="pbtn" type="button" data-i="صلصة" data-s="" data-p="10" data-k="extras|3|0">10</button></td></tr><tr class="item" data-n="سلطة "><td class="n"><b>سلطة</b></td><td class="p"><button class="pbtn" type="button" data-i="سلطة" data-s="" data-p="10" data-k="extras|4|0">10</button></td></tr><tr class="item" data-n="عيش توست "><td class="n"><b>عيش توست</b></td><td class="p"><button class="pbtn" type="button" data-i="عيش توست" data-s="" data-p="10" data-k="extras|5|0">10</button></td></tr><tr class="item" data-n="طماطم متبلة "><td class="n"><b>طماطم متبلة</b></td><td class="p"><button class="pbtn" type="button" data-i="طماطم متبلة" data-s="" data-p="10" data-k="extras|6|0">10</button></td></tr><tr class="item" data-n="خيار مخلل "><td class="n"><b>خيار مخلل</b></td><td class="p"><button class="pbtn" type="button" data-i="خيار مخلل" data-s="" data-p="10" data-k="extras|7|0">10</button></td></tr><tr class="item" data-n="مشروم "><td class="n"><b>مشروم</b></td><td class="p"><button class="pbtn" type="button" data-i="مشروم" data-s="" data-p="20" data-k="extras|8|0">20</button></td></tr><tr class="item" data-n="خضروات "><td class="n"><b>خضروات</b></td><td class="p"><button class="pbtn" type="button" data-i="خضروات" data-s="" data-p="20" data-k="extras|9|0">20</button></td></tr><tr class="item" data-n="موتزاريلا صغيرة "><td class="n"><b>موتزاريلا صغيرة</b></td><td class="p"><button class="pbtn" type="button" data-i="موتزاريلا صغيرة" data-s="" data-p="25" data-k="extras|10|0">25</button></td></tr><tr class="item" data-n="موتزاريلا كبيرة "><td class="n"><b>موتزاريلا كبيرة</b></td><td class="p"><button class="pbtn" type="button" data-i="موتزاريلا كبيرة" data-s="" data-p="40" data-k="extras|11|0">40</button></td></tr></tbody></table></div></div></section>
 <section id="meat-extras"><div class="sechead"><h2>إضافات اللحوم</h2></div><div class="card"><div class="tblwrap"><table><thead><tr><th class="n">الصنف</th><th>السعر</th></tr></thead><tbody><tr class="item" data-n="إضافة فراخ "><td class="n"><b>إضافة فراخ</b></td><td class="p"><button class="pbtn" type="button" data-i="إضافة فراخ" data-s="" data-p="40" data-k="meat-extras|0|0">40</button></td></tr><tr class="item" data-n="إضافة لحمة "><td class="n"><b>إضافة لحمة</b></td><td class="p"><button class="pbtn" type="button" data-i="إضافة لحمة" data-s="" data-p="35" data-k="meat-extras|1|0">35</button></td></tr><tr class="item" data-n="إضافة كبدة "><td class="n"><b>إضافة كبدة</b></td><td class="p"><button class="pbtn" type="button" data-i="إضافة كبدة" data-s="" data-p="30" data-k="meat-extras|2|0">30</button></td></tr><tr class="item" data-n="إضافة سجق "><td class="n"><b>إضافة سجق</b></td><td class="p"><button class="pbtn" type="button" data-i="إضافة سجق" data-s="" data-p="25" data-k="meat-extras|3|0">25</button></td></tr><tr class="item" data-n="إضافة هوت دوج "><td class="n"><b>إضافة هوت دوج</b></td><td class="p"><button class="pbtn" type="button" data-i="إضافة هوت دوج" data-s="" data-p="25" data-k="meat-extras|4|0">25</button></td></tr></tbody></table></div></div></section>
-  <div class="empty">مفيش صنف بالاسم ده في المنيو. جرّب كلمة تانية.</div>
 </main>
 <footer>
   <span class="logo flogo" role="img" aria-label="لوجو كشري هند اللبيني فيصل"></span>
@@ -477,13 +477,18 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   function norm(t){
     return String(t||'')
       .toLowerCase()
+      .replace(/[​-‏‪-‮⁦-⁩﻿]/g,'')
       .replace(/[ً-ٰٟۖ-ۭ]/g,'')
       .replace(/ـ/g,'')
-      .replace(/[أإآٱ]/g,'ا')
-      .replace(/ى/g,'ي')
-      .replace(/ة/g,'ه')
-      .replace(/ؤ/g,'و')
-      .replace(/ئ/g,'ي')
+      .replace(/[۰-۹]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1728);})
+      .replace(/[٠-٩]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1584);})
+      .replace(/[أإآٱٲٳ]/g,'ا')
+      .replace(/[ىيیے]/g,'ي')
+      .replace(/[ةهۀہھە]/g,'ه')
+      .replace(/[ؤؤ]/g,'و')
+      .replace(/[ئئ]/g,'ي')
+      .replace(/[كکڪګ]/g,'ك')
+      .replace(/[چ]/g,'ج').replace(/[ڤڥ]/g,'ف').replace(/[پ]/g,'ب').replace(/[گ]/g,'ك').replace(/[ژ]/g,'ز')
       .replace(/\s+/g,' ')
       .trim();
   }
