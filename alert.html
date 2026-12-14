@@ -80,7 +80,7 @@
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 11</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 12</span></footer>
 
 <script>
 (function(){
@@ -97,7 +97,7 @@
   function renderDiag(){
     var el=document.getElementById('diag');
     if(!el){ return; }
-    el.textContent='إصدار 11 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
+    el.textContent='إصدار 12 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
       +' · آخر فحص: '+diag.poll+' · آخر تنبيه: '+diag.alert;
   }
   /* pasted keys often carry spaces, NBSP, zero-width or bidi marks from a chat message - strip them all */
@@ -197,7 +197,7 @@
     try{
       var n=new Notification(title,{body:body, tag:'hind-'+Date.now(), renotify:true, requireInteraction:true});
       n.onclick=function(){
-        try{ window.focus(); n.close(); }catch(e){}
+        try{ n.close(); }catch(e){}
         var u=getOrdersUrl();
         if(u){ try{ window.open(u,'_blank','noopener'); }catch(e){ showOrderDetails(order||null); } }
         else{ showOrderDetails(order||null); }
