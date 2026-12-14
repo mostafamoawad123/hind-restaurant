@@ -71,7 +71,7 @@
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 9</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 10</span></footer>
 
 <script>
 (function(){
@@ -87,7 +87,7 @@
   function renderDiag(){
     var el=document.getElementById('diag');
     if(!el){ return; }
-    el.textContent='إصدار 9 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
+    el.textContent='إصدار 10 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
       +' · آخر فحص: '+diag.poll+' · آخر تنبيه: '+diag.alert;
   }
   /* pasted keys often carry spaces, NBSP, zero-width or bidi marks from a chat message - strip them all */
@@ -156,7 +156,7 @@
     if(!('Notification' in window)){ diag.alert='فشل: المتصفح مش بيدعم الإشعارات'; renderDiag(); return false; }
     if(Notification.permission!=='granted'){ diag.alert='فشل: الإذن '+Notification.permission; renderDiag(); return false; }
     try{
-      var n=new Notification(title,{body:body, tag:'hind-'+Date.now(), renotify:true});
+      var n=new Notification(title,{body:body, tag:'hind-'+Date.now(), renotify:true, requireInteraction:true});
       n.onclick=function(){ try{ window.focus(); n.close(); }catch(e){} };
       diag.alert='ظهر — '+title;
       renderDiag();
