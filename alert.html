@@ -98,8 +98,8 @@
     if(!v){ note('اكتب المفتاح الأول.'); return; }
     try{ localStorage.setItem(LS_KEY,v); }catch(e){}
     note('');
-    setState(running,'محفوظ — دوس تشغيل الإشعارات');
     if(running){ poll(); }
+    else{ setState(false,'محفوظ — دوس تشغيل الإشعارات'); }
   });
 
   function beep(){
