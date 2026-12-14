@@ -474,19 +474,23 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
     return false;
   }
   function skel(t){return norm(t).replace(/[اويىهةئؤ]/g,'');}
+  function matchText(hay,w,skeleton){
+    if(hitWord(hay,w)){return true;}
+    if(!skeleton||w.length<3){return false;}
+    var ws=skel(w);
+    return ws.length>=3&&skel(hay).indexOf(ws)>-1;
+  }
   function runSearch(words,skeleton){
     var any=false;
     secs.forEach(function(s){
       if(s.id==='order'){return;}
+      var h2=s.querySelector('h2');
+      var secHay=norm(h2?h2.textContent:'');
+      var secHit=words.length>0&&words.every(function(w){return matchText(secHay,w,skeleton);});
       var shown=0;
       [].slice.call(s.querySelectorAll('.item')).forEach(function(it){
         var hay=norm(it.dataset.n);
-        var ok=!words.length||words.every(function(w){
-          if(hitWord(hay,w)){return true;}
-          if(!skeleton||w.length<3){return false;}
-          var ws=skel(w);
-          return ws.length>=3&&skel(hay).indexOf(ws)>-1;
-        });
+        var ok=secHit||!words.length||words.every(function(w){return matchText(hay,w,skeleton);});
         it.classList.toggle('hide',!ok);
         if(ok)shown++;
       });
