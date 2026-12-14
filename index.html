@@ -88,8 +88,9 @@ td.p s{display:block;font-size:10.5px;color:#B9A899;font-weight:600;text-decorat
 .cartfoot b i{display:block;font-style:normal;font-weight:600;font-size:11px;color:var(--muted);margin-top:2px}
 .fld{margin:10px 14px 0}
 .fld label{display:block;font-weight:800;font-size:13px;margin:0 2px 5px;color:#3B2C1F}
-.fld input,.fld textarea{width:100%;padding:12px 13px;border:1px solid #E9DAC8;border-radius:12px;background:#fff;font-family:inherit;font-size:15px;color:var(--ink);outline:none}
-.fld input:focus,.fld textarea:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(242,103,10,.14)}
+.fld input,.fld textarea,.fld select{width:100%;padding:12px 13px;border:1px solid #E9DAC8;border-radius:12px;background:#fff;font-family:inherit;font-size:15px;color:var(--ink);outline:none}
+.fld select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237A6E62' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:16px;appearance:none;-webkit-appearance:none;padding-left:36px}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(242,103,10,.14)}
 .send{justify-content:center;border:0;cursor:pointer;font-family:inherit;margin:14px 14px 0;width:calc(100% - 28px)}
 .err{background:#FFF1E6;border:1px solid #F6C9A3;color:#8A3B00;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:12px 14px 0;display:none;line-height:1.5}
 .hint{color:var(--muted);font-size:12.5px;margin:9px 14px 0;text-align:center;line-height:1.5}
@@ -148,7 +149,40 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       <div class="err" id="orderErr" role="alert"></div>
       <div class="fld"><label for="oName">الاسم</label><input id="oName" type="text" autocomplete="name" placeholder="اسمك"></div>
       <div class="fld"><label for="oPhone">رقم الموبايل</label><input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-      <div class="fld"><label for="oArea">المنطقة</label><input id="oArea" type="text" placeholder="مثال: فيصل - الطالبية"></div>
+      <div class="fld"><label for="oArea">المنطقة</label>
+        <select id="oArea">
+        <option value="">اختار المنطقة</option>
+        <option value="استلام محل">استلام محل</option>
+        <option value="مريوطية فيصل">مريوطية فيصل</option>
+        <option value="مريوطية هرم">مريوطية هرم</option>
+        <option value="طوابق">طوابق</option>
+        <option value="مطبعة">مطبعة</option>
+        <option value="الجيزة">الجيزة</option>
+        <option value="الطالبية">الطالبية</option>
+        <option value="عمارة 16">عمارة 16</option>
+        <option value="كفر نصار">كفر نصار</option>
+        <option value="العزية">العزية</option>
+        <option value="اللوتس">اللوتس</option>
+        <option value="البورة">البورة</option>
+        <option value="منشية">منشية</option>
+        <option value="رماية">رماية</option>
+        <option value="اللبيني فيصل">اللبيني فيصل</option>
+        <option value="مساكن الضباط">مساكن الضباط</option>
+        <option value="بوابة 1">بوابة 1</option>
+        <option value="بوابة 2">بوابة 2</option>
+        <option value="بوابة 3">بوابة 3</option>
+        <option value="بوابة 4">بوابة 4</option>
+        <option value="قسم الهرم">قسم الهرم</option>
+        <option value="غطاطي">غطاطي</option>
+        <option value="كرداسة">كرداسة</option>
+        <option value="سهل حمزة">سهل حمزة</option>
+        <option value="التعاون">التعاون</option>
+        <option value="دائري المنصورية">دائري المنصورية</option>
+        <option value="مخزن البيبيسي">مخزن البيبيسي</option>
+        <option value="ابو الهول">ابو الهول</option>
+        <option value="__other">منطقة تانية</option>
+        </select></div>
+      <div class="fld" id="oAreaWrap" style="display:none"><label for="oAreaOther">اسم المنطقة</label><input id="oAreaOther" type="text" placeholder="اكتب اسم المنطقة"></div>
       <div class="fld"><label for="oAddr">العنوان بالتفصيل</label><input id="oAddr" type="text" placeholder="اسم الشارع، رقم العمارة، الدور، الشقة"></div>
       <div class="fld"><label for="oNote">ملاحظات (اختياري)</label><input id="oNote" type="text" placeholder="أي حاجة تحب تضيفها"></div>
       <button class="btn wa send" id="oSend" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 012.4 5.83c0 4.54-3.69 8.28-8.24 8.28zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg> تأكيد الأوردر على واتساب</button>
@@ -269,6 +303,13 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(o){window.scrollTo({top:o.getBoundingClientRect().top+window.pageYOffset-58,behavior:'smooth'});}
     }
   });
+  var aSel0=document.getElementById('oArea');
+  if(aSel0){
+    aSel0.addEventListener('change',function(){
+      var w=document.getElementById('oAreaWrap');
+      if(w){w.style.display=(aSel0.value==='__other')?'':'none';}
+    });
+  }
   var send=document.getElementById('oSend');
   if(send){
     var err=document.getElementById('orderErr');
@@ -276,11 +317,15 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
     function fail(m){err.textContent=m;err.style.display='block';err.scrollIntoView({behavior:'smooth',block:'center'});}
     send.addEventListener('click',function(){
       err.style.display='none';
-      var name=val('oName'),phone=val('oPhone'),area=val('oArea'),addr=val('oAddr'),note=val('oNote');
+      var aSel=document.getElementById('oArea');
+      var name=val('oName'),phone=val('oPhone'),addr=val('oAddr'),note=val('oNote');
+      var area=(aSel&&aSel.value==='__other')?val('oAreaOther'):(aSel?aSel.value:'');
       if(!CART.length){return fail('ضيف صنف واحد على الأقل — دوس على + اللي جنب السعر في المنيو');}
       if(!name){return fail('اكتب اسمك الأول');}
       if(!phone){return fail('اكتب رقم الموبايل');}
       if(phone.replace(/[^0-9]/g,'').length<8){return fail('رقم الموبايل مش مظبوط — اكتبه كامل');}
+      if(aSel&&aSel.value==='__other'&&!area){return fail('اكتب اسم المنطقة');}
+      if(!area){return fail('اختار المنطقة من القايمة');}
       if(!addr){return fail('اكتب العنوان بالتفصيل');}
       var t=cartTotals();
       var L=['أهلا :) عايز أطلب من *كشري هند اللبيني فيصل*','','*الأوردر:*'];
