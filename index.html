@@ -415,21 +415,21 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(!addr){return fail('اكتب العنوان بالتفصيل');}
       var t=cartTotals();
       var L=['أهلا :) عايز أطلب من *كشري هند اللبيني فيصل*','','*الأوردر:*'];
-      CART.forEach(function(c,n){
-        var unit=(c.v===null)?('سعر '+c.p+' جنيه'):((c.v*c.q)+' جنيه');
+      CART.forEach(function(c){
         var inf=ITEMSEC[c.k];
-        var nm=c.i+((inf&&inf.d)?' ('+inf.s+')':'');
-        L.push((n+1)+') '+nm+(c.s?' - '+c.s:'')+' × '+c.q+' = '+unit);
+        var nm=c.i+((inf&&inf.d)?' ('+inf.s+')':'')+(c.s?' - '+c.s:'');
+        var line=(c.v===null)?(c.q+' × '+nm+' سعر حسب الحجم'):(c.q+' × '+nm+' '+c.v+' = '+(c.v*c.q));
+        L.push(line);
       });
-      L.push('','*إجمالي الأصناف: '+t.sum+' جنيه*'+(t.vary?' (غير شامل الأصناف اللي سعرها حسب الحجم)':''));
+      L.push('','إجمالي الأصناف: '+t.sum+(t.vary?' (غير شامل الأصناف اللي سعرها حسب الحجم)':''));
       if(t.fee===0){
         L.push('استلام من المحل - بدون خدمة توصيل');
       }else if(t.fee!==null){
-        L.push('خدمة التوصيل - '+area+' - '+t.fee+' جنيه');
+        L.push('خدمة التوصيل - '+area+' - '+t.fee);
       }else{
         L.push('خدمة التوصيل: المنطقة ('+area+') خارج القايمة — تتحدد من المحل');
       }
-      L.push('*الإجمالي النهائي: '+t.total+' جنيه*');
+      L.push('الإجمالي النهائي: '+t.total);
       L.push('','*بيانات العميل:*','الاسم: '+name,'الموبايل: '+phone);
       if(area){L.push('المنطقة: '+area);}
       L.push('العنوان: '+addr);
