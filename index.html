@@ -109,7 +109,6 @@ td.p s{display:block;font-size:10.5px;color:#B9A899;font-weight:600;text-decorat
 .send{justify-content:center;border:0;cursor:pointer;font-family:inherit;margin:14px 14px 0;width:calc(100% - 28px)}
 .newbtn{justify-content:center;cursor:pointer;font-family:inherit;margin:8px 14px 0;width:calc(100% - 28px);background:#fff;border:1.5px solid #0F5132;color:#0F5132;box-shadow:none;font-size:14px;padding:11px 14px;border-radius:14px}
 .newbtn:active{background:#F1F7F3}
-.restore{background:#E7F5EC;border:1px solid #A8D8B9;color:#0F5132;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;margin:12px 14px 0;line-height:1.5}
 .err{background:#FFF1E6;border:1px solid #F6C9A3;color:#8A3B00;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:12px 14px 0;display:none;line-height:1.5}
 .feel{display:none;margin:8px 14px 0;padding:9px 12px;border-radius:11px;background:#E7F5EC;border:1px solid #A8D8B9;color:#0F5132;font-weight:800;font-size:13.5px}
 .feel.on{display:block}
@@ -192,7 +191,6 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   <section id="order" class="order">
     <div class="sechead"><h2>الأوردر</h2><span class="sub">دوس على + اللي جنب أي سعر، والأوردر هيتجمع هنا</span></div>
     <div class="card">
-      <div class="restore" id="restoreNote" style="display:none">أوردرك اللي بدأته لسه محفوظ هنا زي ما هو — كمّله، أو اضغط «طلب جديد» تبدأ من الأول.</div>
       <div id="cartList" class="cartlist"></div>
       <div class="cartfoot"><span>الإجمالي</span><b id="cartTotal">0 جنيه</b></div>
       <div class="err" id="orderErr" role="alert"></div>
@@ -327,9 +325,6 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(d.fields){Object.keys(FIELDS).forEach(function(k){var el=document.getElementById(FIELDS[k]);if(el&&typeof d.fields[k]==='string'){el.value=d.fields[k];}});}
       var aS=document.getElementById('oArea');
       if(aS&&aS.value==='__other'){var wr=document.getElementById('oAreaWrap');if(wr){wr.style.display='';}}
-      var rn=document.getElementById('restoreNote');
-      var has=CART.length>0||Object.keys(FIELDS).some(function(k){var el=document.getElementById(FIELDS[k]);return !!(el&&el.value&&el.value.trim());});
-      if(rn&&has){rn.style.display='block';}
     }catch(e){}
   }
   function newOrder(){
@@ -338,7 +333,6 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
     var aS2=document.getElementById('oArea');if(aS2){aS2.value='';}
     var wr2=document.getElementById('oAreaWrap');if(wr2){wr2.style.display='none';}
     var er2=document.getElementById('orderErr');if(er2){er2.style.display='none';er2.textContent='';}
-    var rn2=document.getElementById('restoreNote');if(rn2){rn2.style.display='none';}
     clearState();
     cartRender();
     var tt=document.getElementById('toast');
