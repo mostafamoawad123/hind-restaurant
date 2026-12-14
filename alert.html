@@ -35,6 +35,10 @@
   .meta{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.7}
   .meta b{color:#3B2C1F;font-weight:800}
   .diag{margin-top:9px;padding-top:9px;border-top:1px dashed #E9DAC8;color:#8A7A6A;font-size:11.5px;line-height:1.6;direction:rtl;word-break:break-word}
+  .orddet{font-size:13.5px;line-height:1.9}
+  .orddet .h{font-size:15px;font-weight:900;color:#0F5132;margin-bottom:6px}
+  .orddet .r{color:#3B2C1F}
+  .orddet .r span{color:#8A7A6A}
   .note{background:#FFF1E6;border:1px solid #F6C9A3;color:#8A3B00;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;line-height:1.6;display:none}
   .hint{color:var(--muted);font-size:12px;line-height:1.6;margin:8px 2px 0}
   .test{align-self:flex-start;background:#fff;border:1.5px solid var(--line);color:#3B2C1F;font-size:13px;padding:9px 14px}
@@ -54,6 +58,9 @@
       <button class="btn save" id="save" type="button">حفظ</button>
     </div>
     <p class="hint">المفتاح بيتحفظ على الجهاز ده بس، ومش بيتبعت لأي مكان غير طلبات الأوردرات.</p>
+    <label for="ordUrl" style="margin-top:12px">لينك صفحة الأوردرات (اختياري)</label>
+    <input id="ordUrl" type="url" inputmode="url" spellcheck="false" dir="ltr" placeholder="https://…">
+    <p class="hint">لو حطيته، الضغط على الإشعار هيفتح صفحة الأوردرات على طول. لو سيبته فاضي، الضغط هيجيبك هنا ويعرضلك الأوردر.</p>
   </div>
 
   <button class="btn go" id="go" type="button">تشغيل الإشعارات</button>
@@ -69,9 +76,11 @@
     <div class="note" id="note"></div>
   </div>
 
+  <div class="card orddet" id="ordDet" style="display:none"></div>
+
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 10</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 11</span></footer>
 
 <script>
 (function(){
@@ -81,26 +90,52 @@
   var POLL_HIDDEN = 3000;       /* same when the window is behind another program */
   var LS_KEY = 'hindStaffKey';
   var LS_SEEN = 'hindSeenOrder';
+  var LS_URL = 'hindOrdersUrl';
 
   var $ = function(id){return document.getElementById(id);};
   var diag={poll:'—', alert:'—', perm:'—'};
   function renderDiag(){
     var el=document.getElementById('diag');
     if(!el){ return; }
-    el.textContent='إصدار 10 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
+    el.textContent='إصدار 11 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
       +' · آخر فحص: '+diag.poll+' · آخر تنبيه: '+diag.alert;
   }
   /* pasted keys often carry spaces, NBSP, zero-width or bidi marks from a chat message - strip them all */
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
+  var ordUrlEl=$('ordUrl');
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
       lastEl=$('last'), lastNoEl=$('lastNo'), lastAlertEl=$('lastAlert'), noteEl=$('note'), testEl=$('test');
   var timer=null, seen=null, audio=null, keep=null, running=false, busy=false, lastPollAt=0, seeded=false, pendingReset=null, ticker=null, ticks=0, watchdog=null;
+
+  function cleanUrl(v){
+    var u=String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'');
+    if(!u){ return ''; }
+    return /^https?:\/\//i.test(u) ? u : '';
+  }
+  function getOrdersUrl(){ try{ return cleanUrl(localStorage.getItem(LS_URL)||''); }catch(e){ return ''; } }
+  function showOrderDetails(o){
+    var box=document.getElementById('ordDet');
+    if(!box){ return; }
+    if(!o){
+      box.style.display='block';
+      box.innerHTML='<div class="h">مفيش لينك صفحة الأوردرات محفوظ</div><div class="r">الصق اللينك في الخانة فوق واضغط حفظ، وبعدها الضغط على أي إشعار هيفتح صفحة الأوردرات على طول.</div>';
+    }else{
+      function row(k,v){ return v?('<div class="r"><span>'+k+':</span> '+String(v)+'</div>'):''; }
+      box.style.display='block';
+      box.innerHTML='<div class="h">أوردر #'+o.no+'</div>'
+        + row('الاسم',o.name) + row('الموبايل',o.phone) + row('المنطقة',o.area)
+        + row('العنوان',o.address) + row('ملاحظات',o.note)
+        + row('الإجمالي',(o.total!==null&&o.total!==undefined)?(o.total+' جنيه'):'');
+    }
+    try{ box.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+  }
 
   function note(msg){ if(!msg){noteEl.style.display='none';noteEl.textContent='';return;} noteEl.style.display='block'; noteEl.textContent=msg; }
   function setState(live,txt){ stateEl.classList.toggle('live',!!live); stateTxt.textContent=txt; }
   function clock(d){ return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 
   try{ var saved=localStorage.getItem(LS_KEY); if(saved){keyEl.value=saved;} }catch(e){}
+  try{ var savedU=localStorage.getItem(LS_URL); if(savedU&&ordUrlEl){ordUrlEl.value=savedU;} }catch(e){}
   /* seed on load: the first successful read sets the baseline, so orders that already exist do not alert */
   seen=null;
 
@@ -108,6 +143,10 @@
     var v=cleanKey(keyEl.value);
     if(!v){ note('اكتب المفتاح الأول.'); return; }
     try{ localStorage.setItem(LS_KEY,v); }catch(e){}
+    try{
+      var uu=cleanUrl(ordUrlEl?ordUrlEl.value:'');
+      if(uu){ localStorage.setItem(LS_URL,uu); } else { localStorage.removeItem(LS_URL); }
+    }catch(e){}
     note('');
     if(running){ poll(); }
     else{ setState(false,'محفوظ — دوس تشغيل الإشعارات'); }
@@ -152,12 +191,17 @@
 
   /* the ONE place a notification is created: the test button and the automatic alert both call this,
      with identical options, so the two can never diverge again */
-  function showToast(title, body){
+  function showToast(title, body, order){
     if(!('Notification' in window)){ diag.alert='فشل: المتصفح مش بيدعم الإشعارات'; renderDiag(); return false; }
     if(Notification.permission!=='granted'){ diag.alert='فشل: الإذن '+Notification.permission; renderDiag(); return false; }
     try{
       var n=new Notification(title,{body:body, tag:'hind-'+Date.now(), renotify:true, requireInteraction:true});
-      n.onclick=function(){ try{ window.focus(); n.close(); }catch(e){} };
+      n.onclick=function(){
+        try{ window.focus(); n.close(); }catch(e){}
+        var u=getOrdersUrl();
+        if(u){ try{ window.open(u,'_blank','noopener'); }catch(e){ showOrderDetails(order||null); } }
+        else{ showOrderDetails(order||null); }
+      };
       diag.alert='ظهر — '+title;
       renderDiag();
       return true;
@@ -172,7 +216,7 @@
     beep();
     if(lastAlertEl && order && order.no!==null && order.no!==undefined){ lastAlertEl.textContent='#'+order.no; }
     showToast('أوردر جديد #'+order.no,
-              (order.name||'عميل')+(order.total!==null&&order.total!==undefined?(' — '+order.total+' جنيه'):''));
+              (order.name||'عميل')+(order.total!==null&&order.total!==undefined?(' — '+order.total+' جنيه'):''), order);
   }
 
   function num(v){ if(v===null||v===undefined||v===''){return null;} var n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?null:n; }
@@ -183,7 +227,7 @@
   function readBody(data){
     if(!data || Object.prototype.toString.call(data.orders)!=='[object Array]'){ return null; }
     var list=data.orders.map(function(o){
-      return { no:num(o.num), name:o.name||'', total:num(o.total) };
+      return { no:num(o.num), name:o.name||'', total:num(o.total), phone:o.phone||'', area:o.area||'', address:o.address||'', note:o.note||'' };
     }).filter(function(o){ return o.no!==null; });
     var last=num(data.last);
     return { orders:list, last:(last===null?(list.length?list[list.length-1].no:0):last), serverTime:data.time||'' };
@@ -333,7 +377,7 @@
 
   testEl.addEventListener('click',function(){
     beep();
-    showToast('أوردر جديد #—','تجربة — إشعار');
+    showToast('أوردر جديد #—','تجربة — إشعار',null);
     note('');
   });
 
