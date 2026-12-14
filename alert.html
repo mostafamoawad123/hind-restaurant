@@ -79,6 +79,8 @@
   var LS_SEEN = 'hindSeenOrder';
 
   var $ = function(id){return document.getElementById(id);};
+  /* pasted keys often carry spaces, NBSP, zero-width or bidi marks from a chat message - strip them all */
+  function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
       lastEl=$('last'), lastNoEl=$('lastNo'), noteEl=$('note'), testEl=$('test');
   var timer=null, seen=null, audio=null, running=false;
@@ -92,7 +94,7 @@
   seen=null;
 
   saveEl.addEventListener('click',function(){
-    var v=keyEl.value.trim();
+    var v=cleanKey(keyEl.value);
     if(!v){ note('اكتب المفتاح الأول.'); return; }
     try{ localStorage.setItem(LS_KEY,v); }catch(e){}
     note('');
@@ -133,53 +135,57 @@
   function num(v){ if(v===null||v===undefined||v===''){return null;} var n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?null:n; }
 
   /* contract: {orders:[{num,date,time,name,phone,area,address,items,itemsTotal,delivery,total,note}],last:N,time:"..."}
-     a bad key answers 200 with {"ok":false,"auth":false} - a body without "orders" is a failure, not an empty list */
+     the key is accepted whenever the body parses and carries an orders array - even an empty one.
+     a bad key answers 200 with {"ok":false,"auth":false}, which has no orders array. */
   function readBody(data){
     if(!data || Object.prototype.toString.call(data.orders)!=='[object Array]'){ return null; }
     var list=data.orders.map(function(o){
       return { no:num(o.num), name:o.name||'', total:num(o.total) };
     }).filter(function(o){ return o.no!==null; });
-    return { orders:list, last:(num(data.last)===null?(list.length?list[list.length-1].no:0):num(data.last)), serverTime:data.time||'' };
+    var last=num(data.last);
+    return { orders:list, last:(last===null?(list.length?list[list.length-1].no:0):last), serverTime:data.time||'' };
   }
 
   function poll(){
-    var key=(keyEl.value||'').trim();
+    var key=cleanKey(keyEl.value);
     if(!key){ setState(false,'مش شغالة'); note('محتاج مفتاح الموظف الأول.'); return; }
     var since=(seen===null||isNaN(seen))?0:seen;
-    var url=READ_URL+'?view=json&since='+encodeURIComponent(since)+'&'+encodeURIComponent(KEY_PARAM)+'='+encodeURIComponent(key);
-    fetch(url,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(data){
+    var url=READ_URL+'?view=json&since='+since+'&'+KEY_PARAM+'='+encodeURIComponent(key);
+    fetch(url).then(function(r){                       /* plain GET: no credentials, no cors mode */
+      if(!r.ok){ throw new Error('http '+r.status); }
+      return r.json();
+    }).then(function(data){
       var body=readBody(data);
       lastEl.textContent=clock(new Date());
       if(!body){
         setState(false,'مش شغالة');
-        note(data && data.auth===false ? 'المفتاح مش مقبول. راجع المفتاح مع صاحب المطعم.' : 'رد غير متوقع من الأوردرات. اتأكد من المفتاح والنت.');
+        note((data&&data.auth===false)?'المفتاح مش مقبول. راجع المفتاح مع صاحب المطعم.':('رد غير متوقع من الأوردرات: '+JSON.stringify(data).slice(0,60)));
         return;
       }
       if(seen===null||isNaN(seen)){
         seen=body.last;                                  /* seed on load: existing orders do not alert */
-        try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){}
+      }else if(body.last===0 || (body.orders.length===0 && body.last<seen)){
+        seen=0;                                          /* numbering was reset (تصفير): start again so the next #1 alerts */
       }else{
         var fresh=body.orders.filter(function(o){return o.no>seen;}).sort(function(a,b){return a.no-b.no;});
         fresh.forEach(notify);
-        if(fresh.length){
-          seen=Math.max(seen,fresh[fresh.length-1].no);
-          try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){}
-        }
-        if(body.last>seen){ seen=body.last; try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){} }
+        if(fresh.length){ seen=fresh[fresh.length-1].no; }
+        if(body.last>seen){ seen=body.last; }
       }
+      try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){}
       setState(true,'الإشعارات شغالة');
       note('');
       lastNoEl.textContent=(body.last?'#'+body.last:'—');
-    }).catch(function(){
+    }).catch(function(err){
       setState(false,'مش شغالة');
-      note('مش قادر أوصل للأوردرات. اتأكد من النت.');
+      note('مش قادر أوصل للأوردرات ('+String(err&&err.message||'')+'). اتأكد من النت.');
       lastEl.textContent=clock(new Date());
     });
   }
 
   goEl.addEventListener('click',function(){
     if(running){ return; }
-    var key=(keyEl.value||'').trim();
+    var key=cleanKey(keyEl.value);
     if(!key){ note('اكتب مفتاح الموظف الأول.'); keyEl.focus(); return; }
     try{ localStorage.setItem(LS_KEY,key); }catch(e){}
     beep();                              /* unlock audio on the same click */
