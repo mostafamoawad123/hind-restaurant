@@ -69,7 +69,7 @@
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 7</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 8</span></footer>
 
 <script>
 (function(){
@@ -85,7 +85,7 @@
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
       lastEl=$('last'), lastNoEl=$('lastNo'), lastAlertEl=$('lastAlert'), noteEl=$('note'), testEl=$('test');
-  var timer=null, seen=null, audio=null, keep=null, running=false, busy=false, lastPollAt=0, seeded=false, pendingReset=null;
+  var timer=null, seen=null, audio=null, keep=null, running=false, busy=false, lastPollAt=0, seeded=false, pendingReset=null, ticker=null, ticks=0, watchdog=null;
 
   function note(msg){ if(!msg){noteEl.style.display='none';noteEl.textContent='';return;} noteEl.style.display='block'; noteEl.textContent=msg; }
   function setState(live,txt){ stateEl.classList.toggle('live',!!live); stateTxt.textContent=txt; }
@@ -218,29 +218,46 @@
   }
 
   function interval(){ return document.hidden ? POLL_HIDDEN : POLL_VISIBLE; }
-  function schedule(){
+  function schedule(){                                   /* fallback only: no Worker available */
     if(timer){ clearTimeout(timer); }
     if(!running){ return; }
     timer=setTimeout(function(){ poll(); schedule(); }, interval());
   }
+  /* the interval lives in a Web Worker so Chrome's page-level timer throttling cannot slow it */
+  function startTicker(){
+    if(ticker){ return; }
+    try{
+      var src='var t=null;onmessage=function(e){if(e.data==="start"){if(t)clearInterval(t);t=setInterval(function(){postMessage("tick");},'+POLL_VISIBLE+');}else if(e.data==="stop"){if(t)clearInterval(t);t=null;}};';
+      var url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+      ticker=new Worker(url);
+      ticker.onmessage=function(){ ticks++; if(running){ poll(); } };
+      ticker.onerror=function(){ try{ ticker.terminate(); }catch(e){} ticker=null; if(running){ schedule(); } };
+      ticker.postMessage('start');
+    }catch(e){ ticker=null; schedule(); return; }
+    /* if the worker never ticks (blocked or failed to start), fall back to page timers */
+    ticks=0;
+    if(watchdog){ clearTimeout(watchdog); }
+    watchdog=setTimeout(function(){
+      if(ticks===0 && running){ stopTicker(); schedule(); }
+    },8000);
+  }
+  function stopTicker(){
+    try{ if(ticker){ ticker.postMessage('stop'); ticker.terminate(); } }catch(e){}
+    ticker=null;
+    if(timer){ clearTimeout(timer); timer=null; }
+  }
   function poke(){
     if(!running){ return; }
     if(Date.now()-lastPollAt<1200){ return; }   /* do not double-fire on a quick focus blip */
-    poll(); schedule();
+    poll();
   }
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ poke(); } else { schedule(); } });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ poke(); } });
   window.addEventListener('focus',poke);
   window.addEventListener('online',poke);
-
-  function stopAll(){
-    running=false;
-    if(timer){ clearTimeout(timer); timer=null; }
-    stopKeepalive();
-    setState(false,'مش شغالة');
-    goEl.textContent='تشغيل الإشعارات';
-    goEl.classList.remove('on');
-    note('');
-  }
+  /* a gesture is the only way to unlock audio, so try again on the first one after an auto-resume */
+  ['pointerdown','keydown'].forEach(function(ev){
+    window.addEventListener(ev,function(){ if(running){ startKeepalive(); } },{once:false,passive:true});
+  });
 
   goEl.addEventListener('click',function(){
     if(running){ stopAll(); return; }
@@ -255,7 +272,7 @@
       goEl.classList.add('on');
       note('');
       poll();
-      schedule();
+      startTicker();
     }
     if(!('Notification' in window)){
       setState(false,'مش شغالة');
@@ -273,6 +290,21 @@
       else{ setState(false,'مش شغالة'); note('لازم توافق على الإشعارات عشان تشتغل.'); }
     });
   });
+
+  /* coming back with a saved key must not silently stay stopped after a reload */
+  function autoResume(){
+    var k=cleanKey(keyEl.value);
+    if(!k){ return; }
+    if(!('Notification' in window)){ return; }
+    if(Notification.permission!=='granted'){ setState(false,'دوس تشغيل الإشعارات'); return; }
+    running=true;
+    startKeepalive();
+    goEl.textContent='الإشعارات شغالة';
+    goEl.classList.add('on');
+    poll();
+    startTicker();
+  }
+  autoResume();
 
   testEl.addEventListener('click',function(){
     notify({no:'—',name:'تجربة',total:null});
