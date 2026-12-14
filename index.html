@@ -94,6 +94,9 @@ td.p s{display:block;font-size:10.5px;color:#B9A899;font-weight:600;text-decorat
 .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(242,103,10,.14)}
 .send{justify-content:center;border:0;cursor:pointer;font-family:inherit;margin:14px 14px 0;width:calc(100% - 28px)}
 .err{background:#FFF1E6;border:1px solid #F6C9A3;color:#8A3B00;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:12px 14px 0;display:none;line-height:1.5}
+.feel{display:none;margin:8px 14px 0;padding:9px 12px;border-radius:11px;background:#E7F5EC;border:1px solid #A8D8B9;color:#0F5132;font-weight:800;font-size:13.5px}
+.feel.on{display:block}
+.feel.warn{background:#FFF1E6;border-color:#F6C9A3;color:#8A3B00}
 .ok{background:#E7F5EC;border:1px solid #A8D8B9;color:#0F5132;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:12px 14px 0;display:none;line-height:1.5}
 .hint{color:var(--muted);font-size:12.5px;margin:9px 14px 0;text-align:center;line-height:1.5}
 .pbtn{background:#FFF3E6;border:1px solid #FAD9BB;font:inherit;font-weight:800;color:#8A3B00;cursor:pointer;padding:3px 7px;border-radius:9px;line-height:1.2}
@@ -156,36 +159,46 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       <div class="fld"><label for="oArea">المنطقة</label>
         <select id="oArea">
         <option value="">اختار المنطقة</option>
-        <option value="استلام محل">استلام محل</option>
-        <option value="مريوطية فيصل">مريوطية فيصل</option>
-        <option value="مريوطية هرم">مريوطية هرم</option>
-        <option value="طوابق">طوابق</option>
-        <option value="مطبعة">مطبعة</option>
-        <option value="الجيزة">الجيزة</option>
-        <option value="الطالبية">الطالبية</option>
-        <option value="عمارة 16">عمارة 16</option>
-        <option value="كفر نصار">كفر نصار</option>
-        <option value="العزية">العزية</option>
-        <option value="اللوتس">اللوتس</option>
-        <option value="البورة">البورة</option>
-        <option value="منشية">منشية</option>
-        <option value="رماية">رماية</option>
-        <option value="اللبيني فيصل">اللبيني فيصل</option>
-        <option value="مساكن الضباط">مساكن الضباط</option>
-        <option value="بوابة 1">بوابة 1</option>
-        <option value="بوابة 2">بوابة 2</option>
-        <option value="بوابة 3">بوابة 3</option>
-        <option value="بوابة 4">بوابة 4</option>
-        <option value="قسم الهرم">قسم الهرم</option>
-        <option value="غطاطي">غطاطي</option>
-        <option value="كرداسة">كرداسة</option>
-        <option value="سهل حمزة">سهل حمزة</option>
-        <option value="التعاون">التعاون</option>
-        <option value="دائري المنصورية">دائري المنصورية</option>
-        <option value="مخزن البيبيسي">مخزن البيبيسي</option>
-        <option value="ابو الهول">ابو الهول</option>
+        <option value="استلام محل" data-fee="0">استلام محل</option>
+        <option value="مريوطية فيصل" data-fee="20">مريوطية فيصل</option>
+        <option value="مريوطية هرم" data-fee="20">مريوطية هرم</option>
+        <option value="طوابق" data-fee="25">طوابق</option>
+        <option value="مطبعة" data-fee="30">مطبعة</option>
+        <option value="الجيزة" data-fee="40">الجيزة</option>
+        <option value="الطالبية" data-fee="35">الطالبية</option>
+        <option value="عمارة 16" data-fee="20">عمارة 16</option>
+        <option value="كفر نصار" data-fee="20">كفر نصار</option>
+        <option value="العزية" data-fee="20">العزية</option>
+        <option value="اللوتس" data-fee="25">اللوتس</option>
+        <option value="البورة" data-fee="20">البورة</option>
+        <option value="منشية" data-fee="25">منشية</option>
+        <option value="رماية" data-fee="25">رماية</option>
+        <option value="اللبيني فيصل" data-fee="15">اللبيني فيصل</option>
+        <option value="مساكن الضباط" data-fee="25">مساكن الضباط</option>
+        <option value="بوابة 1" data-fee="25">بوابة 1</option>
+        <option value="بوابة 2" data-fee="30">بوابة 2</option>
+        <option value="بوابة 3" data-fee="35">بوابة 3</option>
+        <option value="بوابة 4" data-fee="40">بوابة 4</option>
+        <option value="قسم الهرم" data-fee="20">قسم الهرم</option>
+        <option value="غطاطي" data-fee="30">غطاطي</option>
+        <option value="كرداسة" data-fee="35">كرداسة</option>
+        <option value="سهل حمزة" data-fee="25">سهل حمزة</option>
+        <option value="التعاون" data-fee="30">التعاون</option>
+        <option value="دائري المنصورية" data-fee="50">دائري المنصورية</option>
+        <option value="مخزن البيبيسي" data-fee="25">مخزن البيبيسي</option>
+        <option value="ابو الهول" data-fee="35">ابو الهول</option>
+        <option value="شارع الهرم" data-fee="25">شارع الهرم</option>
+        <option value="محل علاء الدين" data-fee="25">محل علاء الدين</option>
+        <option value="البوابة 9" data-fee="35">البوابة 9</option>
+        <option value="شارع صابر ابو قمر" data-fee="20">شارع صابر ابو قمر</option>
+        <option value="شارع ابو باشا" data-fee="20">شارع ابو باشا</option>
+        <option value="مشعل" data-fee="30">مشعل</option>
+        <option value="طلبية فيصل" data-fee="30">طلبية فيصل</option>
+        <option value="اللبيني هرم" data-fee="30">اللبيني هرم</option>
+        <option value="ترسا" data-fee="30">ترسا</option>
         <option value="__other">منطقة تانية</option>
         </select></div>
+      <div class="feel" id="feeLine"></div>
       <div class="fld" id="oAreaWrap" style="display:none"><label for="oAreaOther">اسم المنطقة</label><input id="oAreaOther" type="text" placeholder="اكتب اسم المنطقة"></div>
       <div class="fld"><label for="oAddr">العنوان بالتفصيل</label><input id="oAddr" type="text" placeholder="اسم الشارع، رقم العمارة، الدور، الشقة"></div>
       <div class="fld"><label for="oNote">ملاحظات (اختياري)</label><input id="oNote" type="text" placeholder="أي حاجة تحب تضيفها"></div>
@@ -272,10 +285,27 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(aS&&aS.value==='__other'){var wr=document.getElementById('oAreaWrap');if(wr){wr.style.display='';}}
     }catch(e){}
   }
+  function feeOf(){
+    var sel=document.getElementById('oArea');
+    if(!sel||!sel.value||sel.value==='__other'){return null;}
+    var op=sel.options[sel.selectedIndex];
+    if(!op){return null;}
+    var raw=op.getAttribute('data-fee');
+    if(raw===null||raw===''){return null;}
+    var f=parseFloat(raw);
+    return isNaN(f)?null:f;
+  }
+  function areaName(){
+    var sel=document.getElementById('oArea');
+    if(!sel){return '';}
+    if(sel.value==='__other'){var el=document.getElementById('oAreaOther');return el?el.value.trim():'';}
+    return sel.value;
+  }
   function cartTotals(){
     var sum=0,vary=false,count=0;
     CART.forEach(function(c){count+=c.q;if(c.v===null){vary=true;}else{sum+=c.v*c.q;}});
-    return {sum:sum,vary:vary,count:count};
+    var fee=feeOf();
+    return {sum:sum,vary:vary,count:count,fee:fee,total:sum+(fee===null?0:fee)};
   }
   function cartRender(){
     var box=document.getElementById('cartList');
@@ -294,11 +324,28 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
     }
     var t=cartTotals();
     var tot=document.getElementById('cartTotal');
-    if(tot){tot.innerHTML=t.sum+' جنيه'+(t.vary?'<i>+ أصناف بسعر حسب الحجم</i>':'');}
+    if(tot){tot.innerHTML=t.total+' جنيه'+(t.vary?'<i>+ أصناف بسعر حسب الحجم</i>':'');}
+    var fl=document.getElementById('feeLine');
+    if(fl){
+      var sel2=document.getElementById('oArea');
+      if(sel2&&sel2.value==='__other'){
+        fl.className='feel on warn';
+        fl.textContent='المنطقة خارج القايمة — خدمة التوصيل بتتحدد من المحل';
+      }else if(t.fee===null){
+        fl.className='feel';
+        fl.textContent='';
+      }else if(t.fee===0){
+        fl.className='feel on';
+        fl.textContent='استلام من المحل — بدون خدمة توصيل';
+      }else{
+        fl.className='feel on';
+        fl.textContent='خدمة التوصيل - '+areaName()+' - '+t.fee+' جنيه';
+      }
+    }
     var bar=document.getElementById('cartBar');
     if(bar){bar.classList.toggle('on',CART.length>0);}
     var lbl=document.getElementById('cartBarTxt');
-    if(lbl){lbl.textContent=t.count+' صنف · '+t.sum+' جنيه'+(t.vary?' +':'');}
+    if(lbl){lbl.textContent=t.count+' صنف · '+t.total+' جنيه'+(t.vary?' +':'');}
     saveState();
   }
   document.addEventListener('click',function(e){
@@ -337,6 +384,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
     aSel0.addEventListener('change',function(){
       var w=document.getElementById('oAreaWrap');
       if(w){w.style.display=(aSel0.value==='__other')?'':'none';}
+      cartRender();
       saveState();
     });
   }
@@ -363,7 +411,15 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
         var unit=(c.v===null)?('سعر '+c.p+' جنيه'):((c.v*c.q)+' جنيه');
         L.push((n+1)+') '+c.i+(c.s?' - '+c.s:'')+' × '+c.q+' = '+unit);
       });
-      L.push('','*الإجمالي: '+t.sum+' جنيه*'+(t.vary?' (غير شامل الأصناف اللي سعرها حسب الحجم)':''));
+      L.push('','*إجمالي الأصناف: '+t.sum+' جنيه*'+(t.vary?' (غير شامل الأصناف اللي سعرها حسب الحجم)':''));
+      if(t.fee===0){
+        L.push('استلام من المحل - بدون خدمة توصيل');
+      }else if(t.fee!==null){
+        L.push('خدمة التوصيل - '+area+' - '+t.fee+' جنيه');
+      }else{
+        L.push('خدمة التوصيل: المنطقة ('+area+') خارج القايمة — تتحدد من المحل');
+      }
+      L.push('*الإجمالي النهائي: '+t.total+' جنيه*');
       L.push('','*بيانات العميل:*','الاسم: '+name,'الموبايل: '+phone);
       if(area){L.push('المنطقة: '+area);}
       L.push('العنوان: '+addr);
@@ -382,7 +438,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   }
   ['oName','oPhone','oAddr','oNote','oAreaOther'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el){el.addEventListener('input',saveState);el.addEventListener('change',saveState);}
+    if(el){el.addEventListener('input',function(){cartRender();saveState();});el.addEventListener('change',function(){cartRender();saveState();});}
   });
   loadState();
   cartRender();
