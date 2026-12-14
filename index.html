@@ -455,22 +455,51 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
 
   var q=document.getElementById('q');
   var empty=document.querySelector('.empty');
+  function norm(t){
+    return String(t||'')
+      .toLowerCase()
+      .replace(/[ً-ٰٟۖ-ۭ]/g,'')
+      .replace(/ـ/g,'')
+      .replace(/[أإآٱ]/g,'ا')
+      .replace(/ى/g,'ي')
+      .replace(/ة/g,'ه')
+      .replace(/ؤ/g,'و')
+      .replace(/ئ/g,'ي')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+  function hitWord(hay,w){
+    if(hay.indexOf(w)>-1){return true;}
+    if(w.length>3&&w.indexOf('ال')===0&&hay.indexOf(w.slice(2))>-1){return true;}
+    return false;
+  }
+  function skel(t){return norm(t).replace(/[اويىهةئؤ]/g,'');}
+  function runSearch(words,skeleton){
+    var any=false;
+    secs.forEach(function(s){
+      if(s.id==='order'){return;}
+      var shown=0;
+      [].slice.call(s.querySelectorAll('.item')).forEach(function(it){
+        var hay=norm(it.dataset.n);
+        var ok=!words.length||words.every(function(w){
+          if(hitWord(hay,w)){return true;}
+          if(!skeleton||w.length<3){return false;}
+          var ws=skel(w);
+          return ws.length>=3&&skel(hay).indexOf(ws)>-1;
+        });
+        it.classList.toggle('hide',!ok);
+        if(ok)shown++;
+      });
+      s.style.display=shown?'':'none';
+      if(shown)any=true;
+    });
+    return any;
+  }
   if(q){
     q.addEventListener('input',function(){
-      var v=q.value.trim().toLowerCase();
-      var any=false;
-      secs.forEach(function(s){
-        if(s.id==='order'){return;}
-        var shown=0;
-        [].slice.call(s.querySelectorAll('.item')).forEach(function(it){
-          var hay=(it.dataset.n||'').toLowerCase();
-          var ok=!v||hay.indexOf(v)>-1;
-          it.classList.toggle('hide',!ok);
-          if(ok)shown++;
-        });
-        s.style.display=shown?'':'none';
-        if(shown)any=true;
-      });
+      var words=norm(q.value).split(' ').filter(function(w){return w.length>0;});
+      var any=runSearch(words,false);
+      if(!any&&words.length){any=runSearch(words,true);}
       if(empty)empty.style.display=any?'none':'block';
     });
   }
