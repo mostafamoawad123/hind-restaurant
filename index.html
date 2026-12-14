@@ -282,6 +282,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
 </div>
 <script>
 (function(){
+  var ORDER_API='https://script.google.com/macros/s/AKfycbx_LsBrP_hNb8xTesjQaJRH2lV7s07Pl8Mqt2XxKYm6mB75AQyqfTZ_TgeG7wOWtY4XLA/exec';
   var nav=document.querySelector('.navwrap');
   var pills=[].slice.call(document.querySelectorAll('.pill'));
   var secs=[].slice.call(document.querySelectorAll('main section'));
@@ -483,6 +484,12 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       if(note){L.push('ملاحظات: '+note);}
       L.push('','(الطلب جاي من موقع المنيو)');
       window.open('https://wa.me/201142854760?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+      try{
+        var oItems=CART.map(function(c){var inf=ITEMSEC[c.k];var nm=c.i+((inf&&inf.d)?' ('+inf.s+')':'')+(c.s?' - '+c.s:'');return {name:nm,qty:c.q,price:(c.v===null?null:c.v),total:(c.v===null?null:c.v*c.q)};});
+        var oBody=JSON.stringify({name:name,phone:phone,address:addr,area:area,note:note,items:oItems,itemsTotal:t.sum,delivery:(t.fee===null?null:t.fee),total:t.total,sentAt:new Date().toISOString()});
+        if(navigator.sendBeacon){navigator.sendBeacon(ORDER_API,oBody);}
+        else{fetch(ORDER_API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:oBody}).catch(function(){});}
+      }catch(e){}
       saveState();
       cartRender();
     });
