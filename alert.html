@@ -34,6 +34,7 @@
   .state.live{color:var(--gd)}
   .meta{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.7}
   .meta b{color:#3B2C1F;font-weight:800}
+  .diag{margin-top:9px;padding-top:9px;border-top:1px dashed #E9DAC8;color:#8A7A6A;font-size:11.5px;line-height:1.6;direction:rtl;word-break:break-word}
   .note{background:#FFF1E6;border:1px solid #F6C9A3;color:#8A3B00;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;line-height:1.6;display:none}
   .hint{color:var(--muted);font-size:12px;line-height:1.6;margin:8px 2px 0}
   .test{align-self:flex-start;background:#fff;border:1.5px solid var(--line);color:#3B2C1F;font-size:13px;padding:9px 14px}
@@ -64,12 +65,13 @@
       آخر أوردر في الشيت: <b id="lastNo">—</b><br>
       آخر تنبيه اتعرض: <b id="lastAlert">—</b>
     </div>
+    <div class="diag" id="diag"></div>
     <div class="note" id="note"></div>
   </div>
 
   <button class="btn test" id="test" type="button">تجربة إشعار</button>
 </main>
-<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 8</span></footer>
+<footer>الصفحة دي بتشتغل وهي مفتوحة. اقفل التاب ومافيش إشعارات. <span style="opacity:.6">· إصدار 9</span></footer>
 
 <script>
 (function(){
@@ -81,6 +83,13 @@
   var LS_SEEN = 'hindSeenOrder';
 
   var $ = function(id){return document.getElementById(id);};
+  var diag={poll:'—', alert:'—', perm:'—'};
+  function renderDiag(){
+    var el=document.getElementById('diag');
+    if(!el){ return; }
+    el.textContent='إصدار 9 · الإذن: '+(('Notification' in window)?Notification.permission:'غير مدعوم')
+      +' · آخر فحص: '+diag.poll+' · آخر تنبيه: '+diag.alert;
+  }
   /* pasted keys often carry spaces, NBSP, zero-width or bidi marks from a chat message - strip them all */
   function cleanKey(v){ return String(v||'').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,''); }
   var keyEl=$('key'), goEl=$('go'), saveEl=$('save'), stateEl=$('state'), stateTxt=$('stateTxt'),
@@ -141,18 +150,29 @@
     try{ if(audio && audio.state==='running'){ audio.suspend(); } }catch(e){}
   }
 
+  /* the ONE place a notification is created: the test button and the automatic alert both call this,
+     with identical options, so the two can never diverge again */
+  function showToast(title, body){
+    if(!('Notification' in window)){ diag.alert='فشل: المتصفح مش بيدعم الإشعارات'; renderDiag(); return false; }
+    if(Notification.permission!=='granted'){ diag.alert='فشل: الإذن '+Notification.permission; renderDiag(); return false; }
+    try{
+      var n=new Notification(title,{body:body, tag:'hind-'+Date.now(), renotify:true});
+      n.onclick=function(){ try{ window.focus(); n.close(); }catch(e){} };
+      diag.alert='ظهر — '+title;
+      renderDiag();
+      return true;
+    }catch(e){
+      diag.alert='فشل: '+(e&&e.message?e.message:'خطأ');
+      renderDiag();
+      return false;
+    }
+  }
+
   function notify(order){
     beep();
     if(lastAlertEl && order && order.no!==null && order.no!==undefined){ lastAlertEl.textContent='#'+order.no; }
-    if(!('Notification' in window) || Notification.permission!=='granted'){ return; }
-    var title='أوردر جديد #'+order.no;
-    var body=(order.name||'عميل')+(order.total!==null&&order.total!==undefined?(' — '+order.total+' جنيه'):'');
-    try{
-      var n=new Notification(title,{body:body, tag:'hind-order-'+order.no, renotify:true, requireInteraction:true});
-      n.onclick=function(){ window.focus(); n.close(); };
-    }catch(e){
-      try{ new Notification(title,{body:body}); }catch(e2){}
-    }
+    showToast('أوردر جديد #'+order.no,
+              (order.name||'عميل')+(order.total!==null&&order.total!==undefined?(' — '+order.total+' جنيه'):''));
   }
 
   function num(v){ if(v===null||v===undefined||v===''){return null;} var n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?null:n; }
@@ -185,6 +205,7 @@
       lastEl.textContent=clock(new Date());
       var body=readBody(data);
       if(!body){
+        diag.poll='رد مرفوض';
         setState(false,'مش شغالة');
         note((data&&data.auth===false)?'المفتاح مش مقبول. راجع المفتاح مع صاحب المطعم.':('رد غير متوقع من الأوردرات: '+JSON.stringify(data).slice(0,60)));
         return;
@@ -206,11 +227,14 @@
       else{ pendingReset=null; }
 
       try{ localStorage.setItem(LS_SEEN,String(seen)); }catch(e){}
+      diag.poll=body.orders.length+' أوردر · أعلى '+(newest?'#'+newest:'—');
       setState(true,'الإشعارات شغالة');
       note('');
       lastNoEl.textContent=(newest?'#'+newest:'—');
+      renderDiag();
     }).catch(function(err){
       busy=false;
+      diag.poll='فشل الاتصال';
       setState(false,'مش شغالة');
       note('مش قادر أوصل للأوردرات ('+String(err&&err.message||'')+'). اتأكد من النت.');
       lastEl.textContent=clock(new Date());
@@ -304,10 +328,12 @@
     poll();
     startTicker();
   }
+  renderDiag();
   autoResume();
 
   testEl.addEventListener('click',function(){
-    notify({no:'—',name:'تجربة',total:null});
+    beep();
+    showToast('أوردر جديد #—','تجربة — إشعار');
     note('');
   });
 
