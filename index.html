@@ -24,12 +24,12 @@ a{color:inherit}
 .hero{position:relative;overflow:hidden;text-align:center;padding:30px 16px 26px;color:#FFF7EE;background:radial-gradient(120% 100% at 50% 0%,#17553A 0%,#0C3324 55%,#07231A 100%)}
 .hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(242,103,10,.16) 1px,transparent 1px);background-size:18px 18px;opacity:.5;pointer-events:none}
 .hero>*{position:relative}
-.brand{display:flex;align-items:center;justify-content:center;gap:11px;margin:2px auto 8px;max-width:100%}
-.brand .logo{width:62px;height:62px;flex:0 0 auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
-.brand h1{margin:0;text-align:right}
+.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin:0 auto 10px;max-width:100%}
+.brand .logo{width:92px;height:92px;flex:0 0 auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
+.brand h1{margin:0;text-align:center}
 .logo{display:inline-block;background-image:var(--logoimg);background-size:contain;background-repeat:no-repeat;background-position:center}
 .flogo{width:76px;height:76px;display:block;margin:0 auto 10px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
-@media(max-width:400px){.brand .logo{width:58px;height:58px}.brand{gap:10px}}
+@media(max-width:400px){.brand .logo{width:84px;height:84px}.brand{gap:8px}}
 h1{font-size:clamp(21px,5.6vw,32px);font-weight:900;margin:0 0 6px;letter-spacing:-.3px}
 .tag{color:#D9C9B6;font-size:13.5px;margin:0 0 14px}
 .open{display:inline-flex;align-items:center;gap:8px;background:rgba(31,160,90,.16);border:1px solid rgba(70,220,140,.45);color:#A8FFCE;padding:8px 15px;border-radius:999px;font-weight:800;font-size:14px}
