@@ -109,6 +109,17 @@
     document.body.style.setProperty('--pwab-h', banner.offsetHeight + 'px');
   }
 
+  /* ارتفاع الشريط بيتقاس تاني بعد ما الخطوط تحمّل، عشان المساحة المحجوزة تفضل مظبوطة */
+  function remeasure() {
+    if (banner && !banner.hidden) document.body.style.setProperty('--pwab-h', banner.offsetHeight + 'px');
+  }
+  window.addEventListener('load', remeasure);
+  window.addEventListener('resize', remeasure);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(remeasure).catch(function () {});
+  }
+  setTimeout(remeasure, 700);
+
   function showBanner() {
     if (!banner || !canInstall() || banner.classList.contains('on')) return;
     banner.hidden = false;
