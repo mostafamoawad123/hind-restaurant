@@ -6,7 +6,7 @@
 <title>كشري هند اللبيني فيصل | منيو وأسعار — شغالين ٢٤ ساعة</title>
 <meta name="description" content="منيو وأسعار كشري هند اللبيني فيصل: كشري، طواجن، حواوشي، نجرسكو، بيتزا، فطائر، حلويات ومشروبات. شغالين ٢٤ ساعة. اطلب على واتساب أو اتصل بينا — ٢٠ شارع اللبيني، أمام نفق فيصل، الجيزة.">
 <meta name="theme-color" content="#0A2A1D">
-<link rel="manifest" href="manifest.json?v=20261216-1">
+<link rel="manifest" href="manifest.json?v=20261216-2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -511,7 +511,12 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
         if(navigator.sendBeacon){navigator.sendBeacon(ORDER_API,oBody);}
         else{fetch(ORDER_API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:oBody}).catch(function(){});}
       }catch(e){}
-      saveState();
+      /* الأوردر خرج على واتساب — نفضّي السلة والبيانات عشان الزبون لو رجع يبدأ من جديد */
+      CART.length=0;
+      Object.keys(FIELDS).forEach(function(k){var f=document.getElementById(FIELDS[k]);if(f){f.value='';}});
+      var aS4=document.getElementById('oArea');if(aS4){aS4.value='';}
+      var wr4=document.getElementById('oAreaWrap');if(wr4){wr4.style.display='none';}
+      clearState();
       cartRender();
     });
   }
@@ -630,6 +635,6 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   }
 })();
 </script>
-<script src="pwa.js?v=20261216-1" defer></script>
+<script src="pwa.js?v=20261216-2" defer></script>
 </body>
-                                                                                                                                                              </html>
+                       </html>
