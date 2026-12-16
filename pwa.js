@@ -78,27 +78,29 @@
   /* ---------- 3) install banner ---------- */
   var banner = $('pwab');
   var goBtn = $('pwabGo');
-  var xBtn = $('pwabX');
   var txt = $('pwabTxt');
-  var DISMISS = 'hindPwaDismissed';
+  var TXT_HTML = txt ? txt.innerHTML : '';
+  var GO_TEXT = goBtn ? goBtn.textContent : 'تثبيت';
+
+  var K_OLD = 'hindPwaDismissed';           /* النسخة القديمة: كانت علامة قفل دايمة */
+
   var deferred = null;
-  var iosStep = 0;
+  var step = 0;
 
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isIOSSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  var isAndroid = /Android/i.test(ua);
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
-  function isDismissed() {
-    try { return localStorage.getItem(DISMISS) === '1'; } catch (e) { return false; }
-  }
-  function markDismissed() {
-    try { localStorage.setItem(DISMISS, '1'); } catch (e) {}
-  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  function canInstall() {
-    return !standalone && (!!deferred || isIOSSafari);
-  }
+  /* الشريط مش بيتقفل خلاص ومفيش أي ذاكرة: بنمسح علامة القفل القديمة بس */
+  if (lsGet(K_OLD) !== null) lsDel(K_OLD);
+
+  /* الشريط بيظهر في أي متصفح، والاستثناء الوحيد إن الموقع شغال كتطبيق متثبت */
+  function canInstall() { return !standalone; }
 
   /* المساحة بتتحجز مرة واحدة (--pwab-h) عشان الصفحة ما تنطشش، والشريط نفسه بيطلع وينزل لوحده */
   function reserveSpace() {
@@ -108,16 +110,12 @@
   }
 
   function showBanner() {
-    if (!banner || !canInstall() || isDismissed() || banner.classList.contains('on')) return;
+    if (!banner || !canInstall() || banner.classList.contains('on')) return;
     banner.hidden = false;
     reserveSpace();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { banner.classList.add('on'); });
     });
-  }
-
-  function hideBanner() {
-    if (banner) banner.classList.remove('on');
   }
 
   function killBanner() {
@@ -130,6 +128,12 @@
     setTimeout(function () { banner.hidden = true; }, 340);
   }
 
+  function showSteps(html) {
+    if (txt) txt.innerHTML = html;
+    if (goBtn) goBtn.textContent = 'تمام';
+    step = 1;
+  }
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
@@ -138,32 +142,12 @@
 
   window.addEventListener('appinstalled', function () {
     deferred = null;
-    markDismissed();
     killBanner();
     toast('اتثبّت على الموبايل — افتحه من الشاشة الرئيسية');
   });
 
-  /* سفاري على الآيفون مالوش برومبت، بنوريه الخطوات بنفسه */
-  if (isIOSSafari && !standalone && !isDismissed()) {
-    setTimeout(showBanner, 900);
-  }
-
-  /* زرار تأكيد الأوردر أولى من الشريط: الشريط ينزل لوحده وهو في الشاشة */
-  if (send && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) hideBanner();
-        else showBanner();
-      });
-    }, { threshold: 0 }).observe(send);
-  }
-
-  if (xBtn) {
-    xBtn.addEventListener('click', function () {
-      markDismissed();
-      killBanner();
-    });
-  }
+  /* الشريط ظاهر على طول أول ما الصفحة تفتح، طول ما التطبيق مش متثبت */
+  showBanner();
 
   if (goBtn) {
     goBtn.addEventListener('click', function () {
@@ -173,26 +157,26 @@
         d.prompt();
         if (d.userChoice && d.userChoice.then) {
           d.userChoice.then(function (res) {
-            if (res && res.outcome === 'accepted') {
-              markDismissed();
-              killBanner();
-            }
+            if (res && res.outcome === 'accepted') killBanner();
           });
         }
         return;
       }
-      if (isIOSSafari) {
-        if (!iosStep) {
-          iosStep = 1;
-          if (txt) txt.innerHTML = '<b>من سفاري</b><span>زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»</span>';
-          goBtn.textContent = 'تمام';
-          return;
-        }
-        markDismissed();
-        killBanner();
+      if (step === 1) {
+        if (txt) txt.innerHTML = TXT_HTML;
+        if (goBtn) goBtn.textContent = GO_TEXT;
+        step = 0;
         return;
       }
-      hideBanner();
+      if (isIOSSafari) {
+        showSteps('<b>من سفاري</b><span>زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»</span>');
+        return;
+      }
+      if (isAndroid) {
+        showSteps('<b>من كروم</b><span>قائمة التلات نقط فوق ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ← «تثبيت»</span>');
+        return;
+      }
+      showSteps('<b>من المتصفح</b><span>قائمة المتصفح ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</span>');
     });
   }
 })();
