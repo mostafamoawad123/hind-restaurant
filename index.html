@@ -6,6 +6,11 @@
 <title>كشري هند اللبيني فيصل | منيو وأسعار — شغالين ٢٤ ساعة</title>
 <meta name="description" content="منيو وأسعار كشري هند اللبيني فيصل: كشري، طواجن، حواوشي، نجرسكو، بيتزا، فطائر، حلويات ومشروبات. شغالين ٢٤ ساعة. اطلب على واتساب أو اتصل بينا — ٢٠ شارع اللبيني، أمام نفق فيصل، الجيزة.">
 <meta name="theme-color" content="#0A2A1D">
+<link rel="manifest" href="manifest.json?v=20261216-1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كشري هند">
 <meta property="og:title" content="كشري هند اللبيني فيصل — منيو وأسعار">
 <meta property="og:description" content="كشري وطواجن وبيتزا وفطائر، شغالين ٢٤ ساعة. اطلب على واتساب.">
 <meta property="og:type" content="website">
@@ -161,13 +166,28 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   .brand .logo{width:76px;height:76px}
   h1{font-size:19px}
 }
+
+/* ---- PWA: تثبيت التطبيق + حالة انقطاع النت ---- */
+.netbar{background:#FFF1E6;border-bottom:1px solid #F6C9A3;color:#8A3B00;font-weight:800;font-size:13px;line-height:1.6;padding:10px 14px;text-align:center}
+.netbar b{color:#B4460B}
+.netbar[hidden]{display:none}
+.installpill{display:inline-flex;align-items:center;gap:7px;margin:12px auto 0;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#FFF7EE;font:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1}
+.installpill[hidden]{display:none}
+.installpill:active{transform:translateY(1px)}
+.ioshelp{max-width:420px;margin:10px auto 0;padding:10px 13px;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#FFF7EE;font-size:12.5px;line-height:1.65;font-weight:700;text-align:center}
+.ioshelp[hidden]{display:none}
+#oSend.is-blocked{background:linear-gradient(180deg,#9E938A,#7C7066);color:#fff;box-shadow:none}
+#oSend.is-blocked:active{transform:none}
 </style>
 </head>
 <body>
+<div class="netbar" id="netBar" hidden role="status" aria-live="polite"><b>مفيش إنترنت</b> — المنيو شغال من الموبايل، بس الطلب محتاج اتصال. الأوردر اللي في السلة محفوظ، وهتكمله أول ما النت يرجع.</div>
 <header class="hero">
   <div class="brand"><span class="logo" role="img" aria-label="لوجو كشري هند اللبيني فيصل"></span><h1>كشري هند اللبيني فيصل</h1></div>
   <p class="tag">الكشري أصل الحكاية.. والبيتزا مكملة الرواية</p>
   <div class="open"><span class="dot"></span> شغالين ٢٤ ساعة — طول اليوم</div>
+  <button class="installpill" id="installPill" type="button" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> ثبّت التطبيق على الموبايل</button>
+  <div class="ioshelp" id="iosHelp" hidden>على الآيفون: افتح الموقع في سفاري، دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة». هيفتح بعد كده كتطبيق لوحده من غير شريط العنوان.</div>
   <div class="cta">
     <a class="btn wa" href="https://wa.me/201142854760?text=%D8%A3%D9%87%D9%84%D8%A7%20%3A%29%20%2A%D9%83%D8%B4%D8%B1%D9%8A%20%D9%87%D9%86%D8%AF%20%D8%A7%D9%84%D9%84%D8%A8%D9%8A%D9%86%D9%8A%20%D9%81%D9%8A%D8%B5%D9%84%2A%20%2D%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 012.4 5.83c0 4.54-3.69 8.28-8.24 8.28zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg> اطلب على واتساب · 01142854760</a>
     <a class="btn wa" href="https://wa.me/201148000288" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 012.4 5.83c0 4.54-3.69 8.28-8.24 8.28zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg> اطلب على واتساب · 01148000288</a>
@@ -242,6 +262,7 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
       <div class="fld" id="oAreaWrap" style="display:none"><label for="oAreaOther">اسم المنطقة</label><input id="oAreaOther" type="text" placeholder="اكتب اسم المنطقة"></div>
       <div class="fld"><label for="oAddr">العنوان بالتفصيل</label><input id="oAddr" type="text" placeholder="اسم الشارع، رقم العمارة، الدور، الشقة"></div>
       <div class="fld"><label for="oNote">ملاحظات (اختياري)</label><input id="oNote" type="text" placeholder="أي حاجة تحب تضيفها"></div>
+      <div class="err offnote" id="offNote" style="display:none">مفيش إنترنت دلوقتي — الطلب محتاج اتصال عشان يوصل للمحل. الأوردر وبياناتك محفوظين هنا، وهتكمله أول ما النت يرجع.</div>
       <button class="btn wa send" id="oSend" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 012.4 5.83c0 4.54-3.69 8.28-8.24 8.28zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg> تأكيد الأوردر على واتساب</button>
       <button class="btn newbtn" id="oNew" type="button">طلب جديد (يفضي الأوردر)</button>
       <p class="hint">هيفتح واتساب برسالة فيها الأوردر وبياناتك — ابعت الرسالة وهنأكدلك الطلب</p>
@@ -609,5 +630,6 @@ footer h3{margin:0 0 4px;font-size:19px;color:#FFC08A;font-weight:900}
   }
 })();
 </script>
+<script src="pwa.js?v=20261216-1" defer></script>
 </body>
-</html>
+                                                                                                                                                              </html>
