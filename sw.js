@@ -1,6 +1,6 @@
 /* كشري هند اللبيني فيصل — service worker
    VERSION بيتغير مع كل تحديث، فأي تعديل بيوصل لكل الأجهزة أوتوماتيك. */
-const VERSION = '20261217-1';
+const VERSION = '20261217-2';
 const CACHE = 'hind-' + VERSION;
 const SHELL = [
   './',
@@ -133,7 +133,7 @@ self.addEventListener('notificationclick', function (event) {
     var abs = new URL(target, self.registration.scope).href;
     var list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (var i = 0; i < list.length; i++) {
-      if (list[i].url === abs || list[i].url.indexOf(self.registration.scope) === 0) {
+      if (list[i].url === abs) {
         try { await list[i].focus(); return; } catch (e) {}
       }
     }
