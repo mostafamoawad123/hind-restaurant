@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إشعارات الكمبيوتر — كشري هند</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--o:#F2670A;--o2:#FF7A1E;--gd:#0F5132;--cream:#FAF6EF;--ink:#241A12;--muted:#7A6E62;--line:#E9DAC8}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{background:var(--cream);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;-webkit-text-size-adjust:100%}
+  header{background:radial-gradient(120% 100% at 50% 0%,#17553A 0%,#0C3324 55%,#07231A 100%);color:#FFF7EE;padding:22px 16px 18px;text-align:center}
+  header h1{margin:0;font-size:20px;font-weight:800}
+  header p{margin:6px 0 0;font-size:13px;opacity:.9}
+  main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+  label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+  input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#FFFDF9}
+  input:focus{outline:0;border-color:var(--o)}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+  button{width:100%;border:0;border-radius:12px;padding:14px;font-family:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(180deg,var(--o2),var(--o));cursor:pointer;margin-top:14px}
+  button.ghost{background:#fff;color:var(--gd);border:1.5px solid var(--gd);margin-top:10px}
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.55;cursor:default}
+  .state{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-top:14px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#C9BBA9}
+  .state.on .dot{background:#22A06B}
+  .state.off .dot{background:#D9534F}
+  .steps{font-size:13px;line-height:2;color:#3A2E24;margin:0;padding-inline-start:18px}
+  .steps b{color:var(--gd)}
+  .note{font-size:12.5px;color:#7A3E12;background:#FFF3E6;border:1px solid #FFD9B8;border-radius:10px;padding:10px 12px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>إشعارات الكمبيوتر</h1>
+  <p>أوردر جديد يوصلك إشعار على الجهاز ده حتى لو صفحة الإشعارات مقفولة</p>
+</header>
+<main>
+  <div class="card">
+    <label for="key">مفتاح الموظف</label>
+    <input id="key" type="text" inputmode="text" autocomplete="off" placeholder="نفس المفتاح اللي في صفحة الإشعارات">
+    <p class="hint">هو نفسه المفتاح اللي بتكتبه في صفحة الإشعارات. بيتحفظ على الجهاز ده بس.</p>
+
+    <label for="url" style="margin-top:14px">لينك صفحة الأوردرات (اختياري)</label>
+    <input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <p class="hint">سيبها فاضية لو مش متأكد، هيستخدم اللينك الافتراضي بتاع المطعم.</p>
+
+    <button id="go">تشغيل الإشعارات على الكمبيوتر</button>
+    <button id="test" class="ghost" disabled>إرسال إشعار تجريبي</button>
+    <div class="state" id="state"><span class="dot"></span><span id="stateTxt">لسه متشغّلة</span></div>
+    <p class="hint" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <p class="steps">
+      <b>1.</b> اكتب مفتاح الموظف واضغط «تشغيل الإشعارات».<br>
+      <b>2.</b> لما كروم يسأل عن الإشعارات اضغط <b>السماح</b>.<br>
+      <b>3.</b> في كروم: الإعدادات ← النظام ← فعّل <b>«متابعة تشغيل التطبيقات في الخلفية لما كروم يتقفل»</b> — ده اللي بيخلي الإشعار يوصل والنافذة مقفولة.<br>
+      <b>4.</b> اتأكد إن إشعارات كروم مش مقفولة من إعدادات ويندوز وإن Focus Assist مقفول.
+    </p>
+    <p class="note">الإشعار بيوصل في حدود دقيقة من وصول الأوردر، طالما كروم شغال في الخلفية. لو كروم اتقفل خالص، الإشعارات بتستنى لحد ما يتفتح تاني. صفحة الإشعارات القديمة شغالة زي ما هي، ودي زيادة عليها.</p>
+    <p class="hint"><b>لو الإشعارات وقفت في أي وقت:</b> افتح الصفحة دي تاني واضغط «تشغيل الإشعارات على الكمبيوتر» — واتأكد إن «متابعة تشغيل التطبيقات في الخلفية» لسه مفعّلة في إعدادات كروم.</p>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var ENDPOINT = 'https://dayorg-push.mwd77785.workers.dev';
+  var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbx_LsBrP_hNb8xTesjQaJRH2lV7s07Pl8Mqt2XxKYm6mB75AQyqfTZ_TgeG7wOWtY4XLA/exec';
+  var LS_SID = 'hindPcSid';
+  var LS_KEY = 'hindPcKey';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var keyEl = $('key'), urlEl = $('url'), goEl = $('go'), testEl = $('test');
+  var stateEl = $('state'), stateTxt = $('stateTxt'), msgEl = $('msg');
+
+  function clean(v) { return String(v || '').replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ''); }
+  function setState(on, txt) {
+    stateEl.className = 'state' + (on === true ? ' on' : on === false ? ' off' : '');
+    stateTxt.textContent = txt;
+  }
+  function say(m) { msgEl.textContent = m || ''; }
+  function b64uToBytes(s) {
+    var str = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    var bin = atob(str), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  try {
+    var k = localStorage.getItem(LS_KEY);
+    if (k) keyEl.value = k;
+  } catch (e) {}
+
+  function supported() {
+    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  }
+
+  function start() {
+    if (!supported()) { setState(false, 'المتصفح مش بيدعم الإشعارات'); return; }
+    var key = clean(keyEl.value);
+    if (!key) { setState(false, 'اكتب مفتاح الموظف الأول'); keyEl.focus(); return; }
+    var ordersUrl = String(urlEl.value || '').trim() || DEFAULT_URL;
+    goEl.disabled = true;
+    say('جاري التشغيل…');
+
+    var perm = Notification.permission === 'granted'
+      ? Promise.resolve('granted')
+      : Notification.requestPermission();
+
+    perm.then(function (p) {
+      if (p !== 'granted') {
+        setState(false, 'الإذن ' + p);
+        say('لازم تضغط «السماح» عشان الإشعارات تشتغل.');
+        goEl.disabled = false;
+        return;
+      }
+      return navigator.serviceWorker.register('sw.js', { scope: './' }).then(function () {
+        return navigator.serviceWorker.ready;
+      }).then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return fetch(ENDPOINT + '/vapid').then(function (r) { return r.json(); }).then(function (j) {
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: b64uToBytes(j.key)
+            });
+          });
+        });
+      }).then(function (sub) {
+        return fetch(ENDPOINT + '/hind/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub.toJSON(), key: key, url: ordersUrl })
+        }).then(function (r) { return r.json(); });
+      }).then(function (j) {
+        if (!j || !j.sid) throw new Error('no sid');
+        try {
+          localStorage.setItem(LS_SID, j.sid);
+          localStorage.setItem(LS_KEY, key);
+        } catch (e) {}
+        setState(true, 'الإشعارات شغالة على الجهاز ده');
+        say('تمام. سيب كروم مفتوح في الخلفية، وجرب الإشعار التجريبي.');
+        testEl.disabled = false;
+        goEl.disabled = false;
+      });
+    }).catch(function (err) {
+      setState(false, 'فشل التشغيل');
+      say('حصلت مشكلة: ' + (err && err.message ? err.message : '') + ' — جرب تاني.');
+      goEl.disabled = false;
+    });
+  }
+
+  goEl.addEventListener('click', start);
+
+  testEl.addEventListener('click', function () {
+    var sid = null;
+    try { sid = localStorage.getItem(LS_SID); } catch (e) {}
+    if (!sid) { say('شغّل الإشعارات الأول.'); return; }
+    testEl.disabled = true;
+    fetch(ENDPOINT + '/hind/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sid: sid })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      testEl.disabled = false;
+      say(j && j.ok ? 'اتبعث الإشعار التجريبي.' : 'الإرسال فشل — جرب تشغيل الإشعارات تاني.');
+    }).catch(function () {
+      testEl.disabled = false;
+      say('مش قادر أوصل للسيرفر.');
+    });
+  });
+
+  if (supported() && Notification.permission === 'granted') {
+    try {
+      if (localStorage.getItem(LS_SID)) { setState(true, 'الإشعارات شغالة على الجهاز ده'); testEl.disabled = false; }
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>

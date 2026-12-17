@@ -1,6 +1,6 @@
 /* كشري هند اللبيني فيصل — service worker
    VERSION بيتغير مع كل تحديث، فأي تعديل بيوصل لكل الأجهزة أوتوماتيك. */
-const VERSION = '20261216-5';
+const VERSION = '20261217-1';
 const CACHE = 'hind-' + VERSION;
 const SHELL = [
   './',
@@ -100,4 +100,43 @@ self.addEventListener('fetch', function (event) {
   if (/(^|\.)(googleapis|gstatic)\.com$/.test(url.hostname)) {
     event.respondWith(cacheFirst(request));
   }
+});
+
+/* ---------- web push: إشعار الأوردر على الكمبيوتر والتطبيق مقفول ---------- */
+self.addEventListener('push', function (event) {
+  var data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+  var title = (data && data.title) || 'كشري هند — أوردر جديد';
+  var opts = {
+    body: (data && data.body) || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    vibrate: [300, 120, 300],
+    tag: (data && data.tag) || 'hind-order',
+    renotify: true,
+    requireInteraction: true,
+    lang: 'ar',
+    dir: 'rtl',
+    data: { url: (data && data.url) || './alert.html' }
+  };
+  event.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  var target = (event.notification && event.notification.data && event.notification.data.url) || './alert.html';
+  event.notification.close();
+  event.waitUntil((async function () {
+    var abs = new URL(target, self.registration.scope).href;
+    var list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url === abs || list[i].url.indexOf(self.registration.scope) === 0) {
+        try { await list[i].focus(); return; } catch (e) {}
+      }
+    }
+    await clients.openWindow(abs);
+  })());
 });
