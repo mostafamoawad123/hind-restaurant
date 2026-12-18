@@ -1,6 +1,6 @@
 /* كشري هند اللبيني فيصل — service worker
    VERSION بيتغير مع كل تحديث، فأي تعديل بيوصل لكل الأجهزة أوتوماتيك. */
-const VERSION = '20261217-2';
+const VERSION = '20261218-1';
 const CACHE = 'hind-' + VERSION;
 const SHELL = [
   './',

@@ -6,7 +6,7 @@
 <title>كشري هند اللبيني فيصل | منيو وأسعار — شغالين ٢٤ ساعة</title>
 <meta name="description" content="منيو وأسعار كشري هند اللبيني فيصل: كشري، طواجن، حواوشي، نجرسكو، بيتزا، فطائر، حلويات ومشروبات. شغالين ٢٤ ساعة. اطلب على واتساب أو اتصل بينا — ٢٠ شارع اللبيني، أمام نفق فيصل، الجيزة.">
 <meta name="theme-color" content="#0A2A1D">
-<link rel="manifest" href="manifest.json?v=20261216-3">
+<link rel="manifest" href="manifest.json?v=20261218-1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -189,6 +189,73 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
 @media(max-width:520px){.pwab{left:10px;right:10px;padding:9px 10px}}
 #oSend.is-blocked{background:linear-gradient(180deg,#9E938A,#7C7066);color:#fff;box-shadow:none}
 #oSend.is-blocked:active{transform:none}
+
+/* ---- عرض الافتتاح (المربع اللي بيظهر أول ما العميل يدخل) ----
+   الحركة كلها transform و opacity بس، عشان تفضل ناعمة على أي موبايل.
+   ولو الجهاز طالب تقليل الحركة (prefers-reduced-motion) بتبقى فتحة بسيطة. */
+.promo-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,26,19,.66);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+.promo-ov.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease,visibility 0s}
+.promo-ov[hidden]{display:none}
+body.promo-open{overflow:hidden}
+body.promo-open .pwab.on{opacity:0;pointer-events:none}
+.promo-box{position:relative;width:100%;max-width:390px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#FFFDF9,#FFF7EE);border:1px solid #F3DFC9;border-radius:22px;box-shadow:0 24px 60px rgba(7,35,26,.45);padding:20px 18px 16px;text-align:center;opacity:0;transform:translateY(30px) scale(.93);transition:opacity .26s ease,transform .52s cubic-bezier(.2,1.2,.3,1)}
+.promo-ov.on .promo-box{opacity:1;transform:none}
+.promo-box:focus{outline:none}
+.promo-cta:focus-visible,.promo-later:focus-visible,.promo-x:focus-visible{outline:3px solid #0F5132;outline-offset:3px}
+@media(max-width:520px){.promo-box{transform:translateY(74px) scale(.96)}}
+/* العناصر جوه المربع بتطلع ورا بعضها */
+.promo-box>*{opacity:0}
+.promo-ov.on .promo-box>*{animation:promoRise .42s cubic-bezier(.2,1.15,.3,1) both}
+.promo-ov.on .promo-box>*:nth-child(1){animation-delay:.05s}
+.promo-ov.on .promo-box>*:nth-child(2){animation-delay:.09s}
+.promo-ov.on .promo-box>*:nth-child(3){animation-delay:.13s}
+.promo-ov.on .promo-box>*:nth-child(4){animation-delay:.16s}
+.promo-ov.on .promo-box>*:nth-child(5){animation-delay:.19s}
+.promo-ov.on .promo-box>*:nth-child(6){animation-delay:.22s}
+.promo-ov.on .promo-box>*:nth-child(7){animation-delay:.25s}
+.promo-ov.on .promo-box>*:nth-child(8){animation-delay:.28s}
+.promo-ov.on .promo-box>*:nth-child(9){animation-delay:.31s}
+@keyframes promoRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.promo-x{position:absolute;top:7px;left:7px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(27,23,18,.06);color:#5A4636;font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;font-family:inherit}
+.promo-x:active{background:rgba(27,23,18,.12)}
+.promo-logo{width:58px;height:58px;margin:2px auto 10px;display:block}
+.promo-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(242,103,10,.12);border:1px solid rgba(242,103,10,.42);color:#8A3B00;font-weight:900;font-size:12px;padding:5px 12px;border-radius:999px;margin:0 0 11px}
+.promo-box h2{font-size:21px;font-weight:900;margin:0 0 8px;padding:0;line-height:1.4;color:#1B1712;letter-spacing:-.2px}
+.promo-box h2:before{display:none}
+.promo-p{font-size:14px;line-height:1.75;color:#4A3A2C;margin:0 0 13px}
+.promo-p b{color:#0F5132;font-weight:900}
+.promo-list{list-style:none;margin:0 0 13px;padding:0;display:grid;gap:7px}
+.promo-list li{display:flex;gap:8px;align-items:flex-start;text-align:right;font-size:13px;font-weight:700;color:#3B2C1F;background:#fff;border:1px solid #F3E7D8;border-radius:12px;padding:9px 11px;line-height:1.5}
+.promo-list b{color:#0F5132;font-weight:900;flex:none;line-height:1.4}
+.promo-days{display:block;margin:0 0 13px;font-size:12.5px;font-weight:800;color:#8A3B00;background:#FFF1E6;border:1px dashed #F6C9A3;border-radius:11px;padding:8px 10px;line-height:1.5}
+.promo-btns{display:flex;gap:9px;align-items:stretch;margin-top:2px;position:sticky;bottom:-2px;z-index:2;padding:8px 0 2px;background:linear-gradient(180deg,rgba(255,247,238,0) 0%,#FFF7EE 30%)}
+.promo-cta{position:relative;flex:1;min-width:0;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:16px;padding:15px 12px;border-radius:15px;background:linear-gradient(180deg,#FF8A3D,#F2670A);color:#2A1100;box-shadow:0 10px 22px rgba(242,103,10,.36);-webkit-tap-highlight-color:transparent}
+.promo-cta:active{transform:translateY(1px)}
+.promo-later{flex:0 0 auto;border:1.5px solid #E3D4C2;background:#fff;color:#6B5B4C;font-family:inherit;font-weight:800;font-size:14px;padding:15px 18px;border-radius:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.promo-later:active{background:#F7EEE3}
+/* حلقة خفيفة بتلف حوالين زرار العرض بعد ما المربع يستقر */
+.promo-cta:after{content:"";position:absolute;inset:0;border-radius:15px;box-shadow:0 0 0 3px rgba(242,103,10,.5);opacity:0;pointer-events:none}
+.promo-ov.on .promo-cta{animation:promoRise .42s cubic-bezier(.2,1.15,.3,1) both .29s,promoPop .6s ease .85s}
+.promo-ov.on .promo-cta:after{animation:promoRing 1.1s ease-out .9s}
+@keyframes promoPop{0%,100%{transform:none}45%{transform:scale(1.03)}}
+@keyframes promoRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.14)}}
+.promo-foot{font-size:11.5px;color:#8A7A6A;margin:8px 0 0;line-height:1.5}
+@media(max-height:620px){.promo-box{max-height:94vh;padding:14px 14px 10px}.promo-logo{width:44px;height:44px;margin:0 auto 6px}.promo-box h2{font-size:19px;margin-bottom:6px}.promo-p{font-size:13px;line-height:1.65;margin-bottom:10px}.promo-days{margin-bottom:8px;padding:7px 9px}.promo-list{display:none}.promo-foot{font-size:11px;margin-top:4px}}
+@media(max-width:360px){.promo-box{padding:18px 14px 14px}.promo-box h2{font-size:19px}}
+/* اللي طالب تقليل الحركة: فتحة بسيطة من غير أي حركة عناصر */
+@media (prefers-reduced-motion:reduce){
+  .promo-ov{transition:opacity .16s linear}
+  .promo-box{transform:none;transition:opacity .16s linear}
+  .promo-box>*{opacity:1;animation:none!important}
+  .promo-cta:after{animation:none!important}
+}
+/* شريط العرض جوه الأوردر */
+.promoStrip{display:block;background:#E7F5EC;border-bottom:1px solid #A8D8B9;color:#0F5132;padding:11px 13px;font-size:12.5px;line-height:1.6;text-align:right}
+.promoStrip b{font-weight:900;display:block;font-size:13px;margin:0 0 2px}
+.promoStrip[hidden]{display:none}
+.feel.promo{background:#E7F5EC;border-color:#A8D8B9;color:#0F5132}
+.feel.promo s{color:#8A7A6A;font-weight:700;margin:0 3px}
+.cempty .promoGo{display:block;width:100%;margin:11px 0 0;border:1.5px solid #0F5132;background:#fff;color:#0F5132;font:inherit;font-weight:900;font-size:13.5px;padding:11px 12px;border-radius:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -220,6 +287,7 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
   <section id="order" class="order">
     <div class="sechead"><h2>الأوردر</h2><span class="sub">دوس على + اللي جنب أي سعر، والأوردر هيتجمع هنا</span></div>
     <div class="card">
+      <div class="promoStrip" id="promoStrip" hidden><b>عرض الافتتاح شغال</b><span>خدمة التوصيل مجانية لحد <span id="promoStripDate">22 ديسمبر</span> — العرض للأوردرات اللي جاية من الموقع بس.</span></div>
       <div id="cartList" class="cartlist"></div>
       <div class="cartfoot"><span>الإجمالي</span><b id="cartTotal">0 جنيه</b></div>
       <div class="err" id="orderErr" role="alert"></div>
@@ -310,9 +378,55 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
   <a class="btn wa" href="https://wa.me/201055102785?text=%D8%A3%D9%87%D9%84%D8%A7%20%3A%29%20%2A%D9%83%D8%B4%D8%B1%D9%8A%20%D9%87%D9%86%D8%AF%20%D8%A7%D9%84%D9%84%D8%A8%D9%8A%D9%86%D9%8A%20%D9%81%D9%8A%D8%B5%D9%84%2A%20%2D%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 012.4 5.83c0 4.54-3.69 8.28-8.24 8.28zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg> واتساب</a>
   <a class="btn tel" href="tel:+201055102765"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2.2 2.3z"/></svg> اتصال</a>
 </div>
+<div class="promo-ov" id="promoOv" hidden>
+  <div class="promo-box" id="promoBox" role="dialog" aria-modal="true" aria-labelledby="promoTitle" aria-describedby="promoDesc" tabindex="-1">
+    <button class="promo-x" id="promoX" type="button" aria-label="إغلاق العرض">×</button>
+    <span class="logo promo-logo" role="img" aria-label="كشري هند اللبيني فيصل"></span>
+    <span class="promo-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.2 6 20.4l1.3-6.7-5-4.7 6.8-.8z"/></svg> عرض الافتتاح</span>
+    <h2 id="promoTitle">اطلب من الموقع.. والتوصيل علينا</h2>
+    <p class="promo-p" id="promoDesc">عرض لمدة <b>5 أيام</b> بمناسبة افتتاح الموقع: خدمة التوصيل <b>مجانية</b> على كل أوردر ييجي من الموقع أو من التطبيق.</p>
+    <ul class="promo-list">
+      <li><b aria-hidden="true">✓</b><span>خدمة التوصيل بتتشال من إجمالي الأوردر أوتوماتيك.</span></li>
+      <li><b aria-hidden="true">✓</b><span>الأوردر لازم يتعمل من الموقع — مش بالاتصال ولا واتساب على طول.</span></li>
+      <li><b aria-hidden="true">✓</b><span>أسعار الأصناف زي ما هي، مفيش أي زيادة.</span></li>
+    </ul>
+    <span class="promo-days" id="promoDays">العرض لحد يوم 22 ديسمبر</span>
+    <div class="promo-btns">
+      <button class="promo-cta" id="promoGo" type="button">احصل على العرض</button>
+      <button class="promo-later" id="promoLater" type="button">لاحقًا</button>
+    </div>
+    <p class="promo-foot" id="promoDaysLeft"></p>
+  </div>
+</div>
 <script>
 (function(){
   var ORDER_API='https://script.google.com/macros/s/AKfycbx_LsBrP_hNb8xTesjQaJRH2lV7s07Pl8Mqt2XxKYm6mB75AQyqfTZ_TgeG7wOWtY4XLA/exec';
+
+  /* ==================== عرض الافتتاح ====================
+     كل حاجة عن العرض في المكان ده وبس:
+     PROMO.start = أول لحظة العرض بيبدأ فيها، PROMO.days = عدد الأيام.
+     عشان تغيّر آخر يوم للعرض، غيّر PROMO.days (أو PROMO.start) وخلاص —
+     التاريخ اللي بيظهر في المربع وفي شريط الأوردر بيتحسب منهم أوتوماتيك.
+     PROMO.freeDelivery = true معناها إن خدمة التوصيل بتتشال من إجمالي
+     الأوردر طول فترة العرض. */
+  var PROMO={
+    start:'2026-12-18T00:00:00+02:00',
+    days:5,
+    freeDelivery:true,
+    label:'عرض الافتتاح'
+  };
+  /* المفتاح اللي بيتسجل لما العميل ياخد العرض فعلاً. مش بيتسجل لو قفل بـ«لاحقًا»،
+     فالمربع بيرجع يظهر له في الزيارة اللي بعدها. مربوط بتاريخ العرض، فلو غيّرت
+     التاريخ العرض هيبدأ من جديد لوحده. */
+  PROMO.ckey='hindPromoClaimed:'+PROMO.start;
+  PROMO.startMs=new Date(PROMO.start).getTime();
+  PROMO.endMs=PROMO.startMs+PROMO.days*86400000;
+  PROMO.lastDayMs=PROMO.endMs-1;
+  var AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function promoActive(){var n=Date.now();return n>=PROMO.startMs&&n<PROMO.endMs;}
+  function promoDaysLeft(){return Math.max(1,Math.ceil((PROMO.endMs-Date.now())/86400000));}
+  function promoDayWord(n){return n===1?'يوم':(n===2?'يومين':n+' أيام');}
+  function promoDateText(ms){var d=new Date(ms);return d.getDate()+' '+AR_MONTHS[d.getMonth()];}
   var nav=document.querySelector('.navwrap');
   var pills=[].slice.call(document.querySelectorAll('.pill'));
   var secs=[].slice.call(document.querySelectorAll('main section'));
@@ -391,13 +505,18 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
     var sum=0,vary=false,count=0;
     CART.forEach(function(c){count+=c.q;if(c.v===null){vary=true;}else{sum+=c.v*c.q;}});
     var fee=feeOf();
-    return {sum:sum,vary:vary,count:count,fee:fee,total:sum+(fee===null?0:fee)};
+    /* عرض الافتتاح: خدمة التوصيل مجانية طول فترة العرض */
+    var promoFree=(PROMO.freeDelivery&&promoActive()&&fee!==null&&fee>0);
+    var charged=promoFree?0:fee;
+    return {sum:sum,vary:vary,count:count,fee:fee,feeCharged:charged,promoFree:promoFree,total:sum+(charged===null?0:charged)};
   }
   function cartRender(){
     var box=document.getElementById('cartList');
     if(box){
       if(!CART.length){
-        box.innerHTML='<div class="cempty">لسه مفيش أصناف في الأوردر.<br>دوس على علامة + اللي جنب أي سعر في المنيو وهيظهر هنا.</div>';
+        box.innerHTML=promoActive()
+          ? '<div class="cempty">عرض الافتتاح شغال — خدمة التوصيل مجانية لحد '+promoDateText(PROMO.lastDayMs)+'.<br>اختار أصنافك من المنيو الأول وبعدين كمّل بياناتك هنا.<button type="button" class="promoGo" id="promoMenu">افتح المنيو</button></div>'
+          : '<div class="cempty">لسه مفيش أصناف في الأوردر.<br>دوس على علامة + اللي جنب أي سعر في المنيو وهيظهر هنا.</div>';
       }else{
         box.innerHTML=CART.map(function(c,idx){
           var line=(c.v===null)?(c.p+' جنيه'):((c.v*c.q)+' جنيه');
@@ -416,10 +535,13 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
       var sel2=document.getElementById('oArea');
       if(sel2&&sel2.value==='__other'){
         fl.className='feel on warn';
-        fl.textContent='المنطقة خارج القايمة — خدمة التوصيل بتتحدد من المحل';
+        fl.textContent='المنطقة خارج القايمة — خدمة التوصيل بتتحدد من المحل'+(promoActive()?'، وهنطبق عليها عرض الافتتاح':'');
       }else if(t.fee===null){
         fl.className='feel';
         fl.textContent='';
+      }else if(t.promoFree){
+        fl.className='feel on promo';
+        fl.innerHTML='خدمة التوصيل - '+esc(areaName())+' - <s>'+t.fee+'</s> مجانًا (عرض الافتتاح)';
       }else if(t.fee===0){
         fl.className='feel on';
         fl.textContent='استلام من المحل — بدون خدمة توصيل';
@@ -500,7 +622,9 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
         L.push(line);
       });
       L.push('','إجمالي الأصناف: '+t.sum+(t.vary?' (غير شامل الأصناف اللي سعرها حسب الحجم)':''));
-      if(t.fee===0){
+      if(t.promoFree){
+        L.push('خدمة التوصيل - '+area+' - مجانًا (عرض الافتتاح) — بدل '+t.fee+' جنيه');
+      }else if(t.fee===0){
         L.push('استلام من المحل - بدون خدمة توصيل');
       }else if(t.fee!==null){
         L.push('خدمة التوصيل - '+area+' - '+t.fee);
@@ -513,10 +637,11 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
       L.push('العنوان: '+addr);
       if(note){L.push('ملاحظات: '+note);}
       L.push('','(الطلب جاي من موقع المنيو)');
+      if(t.promoFree){L.push('*'+PROMO.label+':* الأوردر جاي من الموقع — خدمة التوصيل مجانية لحد '+promoDateText(PROMO.lastDayMs));}
       window.open('https://wa.me/201055102785?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
       try{
         var oItems=CART.map(function(c){var inf=ITEMSEC[c.k];var nm=c.i+((inf&&inf.d)?' ('+inf.s+')':'')+(c.s?' - '+c.s:'');return {name:nm,qty:c.q,price:(c.v===null?null:c.v),total:(c.v===null?null:c.v*c.q)};});
-        var oBody=JSON.stringify({name:name,phone:phone,address:addr,area:area,note:note,items:oItems,itemsTotal:t.sum,delivery:(t.fee===null?null:t.fee),total:t.total,sentAt:new Date().toISOString()});
+        var oBody=JSON.stringify({name:name,phone:phone,address:addr,area:area,note:note,items:oItems,itemsTotal:t.sum,delivery:(t.feeCharged===null?null:t.feeCharged),deliveryListed:(t.fee===null?null:t.fee),total:t.total,promo:(t.promoFree?PROMO.label:''),sentAt:new Date().toISOString()});
         if(navigator.sendBeacon){navigator.sendBeacon(ORDER_API,oBody);}
         else{fetch(ORDER_API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:oBody}).catch(function(){});}
       }catch(e){}
@@ -533,6 +658,79 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
     var el=document.getElementById(id);
     if(el){el.addEventListener('input',function(){cartRender();saveState();});el.addEventListener('change',function(){cartRender();saveState();});}
   });
+  /* ---- عرض الافتتاح: المربع + شريط العرض ---- */
+  var pOv=document.getElementById('promoOv');
+  var pBox=document.getElementById('promoBox');
+  var pStrip=document.getElementById('promoStrip');
+  /* لو المتصفح مانع التخزين (تصفح متخفي مثلاً) المربع بيظهر عادي، مش بيتخبّى */
+  function promoClaimed(){try{return localStorage.getItem(PROMO.ckey)==='1';}catch(e){return false;}}
+  function promoClaim(){try{localStorage.setItem(PROMO.ckey,'1');}catch(e){}}
+  var promoLastFocus=null;
+  var promoHideT=0;
+  function promoOpen(){
+    if(!pOv){return;}
+    clearTimeout(promoHideT);
+    promoLastFocus=document.activeElement;
+    if(pBox){pBox.scrollTop=0;}
+    pOv.hidden=false;
+    void pOv.offsetWidth;   /* سطر واحد عشان الحركة تبدأ من أولها مش تقفز */
+    pOv.classList.add('on');
+    document.body.classList.add('promo-open');
+    /* التركيز على المربع نفسه: الكيبورد بيدخل جواه من غير حلقة سودة على الزرار */
+    if(pBox){try{pBox.focus({preventScroll:true});}catch(e){}}
+  }
+  function promoClose(){
+    if(!pOv||!pOv.classList.contains('on')){return;}
+    pOv.classList.remove('on');
+    document.body.classList.remove('promo-open');
+    clearTimeout(promoHideT);
+    promoHideT=setTimeout(function(){pOv.hidden=true;},260);
+    if(promoLastFocus&&promoLastFocus.focus){try{promoLastFocus.focus({preventScroll:true});}catch(e){}}
+  }
+  function promoGoOrder(){
+    promoClaim();   /* بس لما ياخد العرض فعلاً — مش لما يقفل */
+    promoClose();
+    var o=document.getElementById('order');
+    if(o){window.scrollTo({top:o.getBoundingClientRect().top+window.pageYOffset-58,behavior:'smooth'});}
+    var t=document.getElementById('toast');
+    if(t){t.textContent='عرض الافتتاح اتفعّل — خدمة التوصيل مجانية';t.classList.add('on');clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.classList.remove('on')},2200);}
+  }
+  if(pOv){
+    var pX=document.getElementById('promoX'),pGo=document.getElementById('promoGo'),pLater=document.getElementById('promoLater');
+    if(pX){pX.addEventListener('click',promoClose);}
+    if(pGo){pGo.addEventListener('click',promoGoOrder);}
+    if(pLater){pLater.addEventListener('click',promoClose);}
+    pOv.addEventListener('click',function(e){if(e.target===pOv){promoClose();}});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&pOv.classList.contains('on')){promoClose();return;}
+      if(e.key!=='Tab'||!pOv.classList.contains('on')||!pBox){return;}
+      var f=pBox.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+      if(!f.length){return;}
+      var first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    });
+    /* زرار «افتح المنيو» اللي جوه سلة فاضية */
+    document.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('#promoMenu')){
+        var k=document.getElementById('koshary');
+        if(k){window.scrollTo({top:k.getBoundingClientRect().top+window.pageYOffset-58,behavior:'smooth'});}
+      }
+    });
+  }
+  (function promoTexts(){
+    var last=promoDateText(PROMO.lastDayMs);
+    var d1=document.getElementById('promoDays');
+    var d2=document.getElementById('promoStripDate');
+    var d3=document.getElementById('promoDaysLeft');
+    if(d1){d1.textContent='العرض لحد يوم '+last;}
+    if(d2){d2.textContent=last;}
+    if(d3){var n=promoDaysLeft();d3.textContent=(n===1?'آخر يوم في العرض':'فاضل '+promoDayWord(n)+' على آخر يوم');}
+    if(pStrip){pStrip.hidden=!promoActive();}
+  })();
+  /* بيظهر كل زيارة لحد ما ياخد العرض أو تخلص الخمس أيام */
+  if(promoActive()&&!promoClaimed()){setTimeout(promoOpen,700);}
+
   loadState();
   cartRender();
 
@@ -649,6 +847,6 @@ body.pwab-open .order .card{padding-bottom:calc(122px + var(--pwab-h,0px))}
   <div class="pwab-txt" id="pwabTxt"><b>ثبّت التطبيق على موبايلك</b><span>يفتح من غير المتصفح، والمنيو شغال من غير نت.</span></div>
   <button class="pwab-go" id="pwabGo" type="button">تثبيت</button>
 </div>
-<script src="pwa.js?v=20261216-5" defer></script>
+<script src="pwa.js?v=20261218-1" defer></script>
 </body>
                                                                                                                                                                                                                                                                                                                                                         </html>
